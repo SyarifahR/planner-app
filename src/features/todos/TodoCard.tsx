@@ -1,11 +1,14 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { Fragment, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { TextButton } from '@/components/Buttons';
 import { Card } from '@/components/Card';
 import { Divider } from '@/components/Divider';
+import { ReorderableList } from '@/components/ReorderableList';
+import { SwipeableRow } from '@/components/SwipeableRow';
+import { deleteTodoWithUndo } from '@/features/undo/deleteWithUndo';
 import { noFocusOutline } from '@/lib/web';
 import { useTodosStore } from '@/store/todosStore';
 import { iconSize, radius, sizes, spacing, useTheme } from '@/theme';
@@ -21,7 +24,9 @@ export function TodoCard() {
   const todos = useTodosStore((s) => s.todos);
   const addTodo = useTodosStore((s) => s.addTodo);
   const toggleTodo = useTodosStore((s) => s.toggleTodo);
-  const deleteTodo = useTodosStore((s) => s.deleteTodo);
+  const renameTodo = useTodosStore((s) => s.renameTodo);
+  const reorderTodos = useTodosStore((s) => s.reorderTodos);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const clearCompleted = useTodosStore((s) => s.clearCompleted);
   const [draft, setDraft] = useState('');
   const [expanded, setExpanded] = useState(false);
@@ -29,6 +34,7 @@ export function TodoCard() {
 
   const sorted = useMemo(() => sortTodos(todos), [todos]);
   const doneCount = todos.filter((todo) => todo.done).length;
+  const openCount = todos.length - doneCount;
   const visible = expanded ? sorted : sorted.slice(0, TODO_PREVIEW_COUNT);
   const hiddenCount = sorted.length - visible.length;
 
@@ -84,18 +90,34 @@ export function TodoCard() {
           Jot down quick things to do. No date needed.
         </AppText>
       ) : (
-        <View>
-          {visible.map((todo, index) => (
-            <Fragment key={todo.id}>
-              {index > 0 ? <Divider inset={20 + spacing.lg} /> : null}
+        <ReorderableList
+          items={visible}
+          keyOf={(todo) => todo.id}
+          labelOf={(todo) => todo.title}
+          onReorder={reorderTodos}
+          renderDivider={() => <Divider inset={20 + spacing.lg} />}
+          renderItem={(todo, { handle }) => (
+            <SwipeableRow
+              label={todo.title}
+              onEdit={() => setEditingId(todo.id)}
+              onDelete={() => deleteTodoWithUndo(todo.id)}
+            >
               <TodoRow
                 todo={todo}
+                editing={editingId === todo.id}
+                handle={!todo.done && openCount > 1 ? handle : null}
                 onToggle={() => toggleTodo(todo.id)}
-                onDelete={() => deleteTodo(todo.id)}
+                onDelete={() => deleteTodoWithUndo(todo.id)}
+                onStartEdit={() => setEditingId(todo.id)}
+                onRename={(title) => {
+                  renameTodo(todo.id, title);
+                  setEditingId(null);
+                }}
+                onCancelEdit={() => setEditingId(null)}
               />
-            </Fragment>
-          ))}
-        </View>
+            </SwipeableRow>
+          )}
+        />
       )}
 
       {hiddenCount > 0 || expanded || doneCount > 0 ? (

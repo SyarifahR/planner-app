@@ -17,7 +17,12 @@ describe('todo titles', () => {
 });
 
 describe('sortTodos', () => {
-  const todo = (id: string, done: boolean, createdAt: number, doneAt: number | null = null): Todo => ({
+  const todo = (
+    id: string,
+    done: boolean,
+    createdAt: number,
+    doneAt: number | null = null,
+  ): Todo => ({
     id,
     title: id,
     done,
@@ -25,11 +30,11 @@ describe('sortTodos', () => {
     doneAt,
   });
 
-  it('shows open items newest first, then done items most recent first', () => {
+  it('keeps open items in list order, then done items most recent first', () => {
     const order = sortTodos([
-      todo('old', false, 1),
-      todo('doneEarly', true, 2, 10),
       todo('new', false, 3),
+      todo('doneEarly', true, 2, 10),
+      todo('old', false, 1),
       todo('doneLate', true, 4, 20),
     ]).map((t) => t.id);
     expect(order).toEqual(['new', 'old', 'doneLate', 'doneEarly']);

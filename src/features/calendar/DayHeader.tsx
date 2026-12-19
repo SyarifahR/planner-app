@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { DateKey, fromDateKey } from '@/lib/dates';
-import { layout, radius, sizes, spacing, useTheme } from '@/theme';
+import { layout, radius, sizes, spacing, useTheme, withAlpha } from '@/theme';
 
 type DayHeaderProps = {
   date: DateKey;
@@ -40,7 +40,7 @@ export function DayHeader({ date, today, summary, selected = false, onPress }: D
 
   const containerStyle = [
     styles.header,
-    { backgroundColor: colors.background, borderColor: colors.border },
+    { backgroundColor: withAlpha(colors.background, 0.94), borderColor: colors.border },
   ];
 
   if (!onPress) {

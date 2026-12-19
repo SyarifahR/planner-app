@@ -14,10 +14,13 @@ import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useMemo } from 'react';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ReminderManager } from '@/features/reminders/ReminderManager';
 import { useAppHydrated } from '@/store/hydration';
+import { useProfileStore } from '@/store/profileStore';
 import { fontFamilies, ThemeProvider, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -44,16 +47,19 @@ export default function RootLayout() {
   }
 
   return (
-    <SafeAreaProvider>
-      <ThemeProvider>
-        <ThemedNavigation />
-      </ThemeProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <ThemedNavigation />
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 
 function ThemedNavigation() {
   const { colors, isDark } = useTheme();
+  const signedIn = useProfileStore((s) => s.name !== null);
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(colors.background);
@@ -92,7 +98,27 @@ function ThemedNavigation() {
           headerShown: false,
           contentStyle: { backgroundColor: colors.background },
         }}
-      />
+      >
+        <Stack.Protected guard={signedIn}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="task/[id]" />
+          <Stack.Screen name="appointment/[id]" />
+          <Stack.Screen name="habit/[id]" />
+          <Stack.Screen name="record/[id]" />
+          <Stack.Screen name="calculator" />
+          <Stack.Screen name="scan" />
+          <Stack.Screen name="location" />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="welcome" />
+        </Stack.Protected>
+      </Stack>
     </NavigationThemeProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});

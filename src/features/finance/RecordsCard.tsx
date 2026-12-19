@@ -3,6 +3,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { Card } from '@/components/Card';
 import { Divider } from '@/components/Divider';
+import { SwipeableRow } from '@/components/SwipeableRow';
+import { deleteRecordWithUndo } from '@/features/undo/deleteWithUndo';
 import { layout, sizes, spacing } from '@/theme';
 
 import { RecordRow } from './RecordRow';
@@ -20,7 +22,13 @@ export function RecordsCard({ records, onOpen }: RecordsCardProps) {
         {records.map((record, index) => (
           <Fragment key={record.id}>
             {index > 0 ? <Divider inset={sizes.iconCircle + spacing.lg} /> : null}
-            <RecordRow record={record} onPress={onOpen} />
+            <SwipeableRow
+              label={record.merchant || 'record'}
+              onEdit={() => onOpen(record.id)}
+              onDelete={() => deleteRecordWithUndo(record.id)}
+            >
+              <RecordRow record={record} onPress={onOpen} />
+            </SwipeableRow>
           </Fragment>
         ))}
       </Card>

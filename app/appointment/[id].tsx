@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 
 import { AppText } from '@/components/AppText';
 import { FormScreen } from '@/components/FormScreen';
+import { deleteAppointmentWithUndo } from '@/features/undo/deleteWithUndo';
 import { AppointmentForm } from '@/features/appointments/AppointmentForm';
 import {
   appointmentToInput,
@@ -18,7 +19,6 @@ export default function AppointmentScreen() {
   );
   const addAppointment = useAppointmentsStore((s) => s.addAppointment);
   const updateAppointment = useAppointmentsStore((s) => s.updateAppointment);
-  const deleteAppointment = useAppointmentsStore((s) => s.deleteAppointment);
 
   const close = () => {
     if (router.canGoBack()) {
@@ -56,7 +56,7 @@ export default function AppointmentScreen() {
       onDelete={
         appointment
           ? () => {
-              deleteAppointment(appointment.id);
+              deleteAppointmentWithUndo(appointment.id);
               close();
             }
           : undefined

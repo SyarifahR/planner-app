@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { useAppointmentsStore } from './appointmentsStore';
 import { useHabitsStore } from './habitsStore';
 import { useMoneyStore } from './moneyStore';
+import { useProfileStore } from './profileStore';
 import { useRemindersStore } from './remindersStore';
 import { useSettingsStore } from './settingsStore';
 import { useTasksStore } from './tasksStore';
@@ -25,6 +26,7 @@ const PERSISTED_STORES: PersistedStore[] = [
   useRemindersStore,
   useWeatherStore,
   useMoneyStore,
+  useProfileStore,
 ];
 
 function subscribe(onChange: () => void) {

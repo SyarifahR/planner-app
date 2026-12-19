@@ -4,8 +4,10 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
 import { Divider } from '@/components/Divider';
+import { SwipeableRow } from '@/components/SwipeableRow';
 import { AppointmentRow } from '@/features/appointments/AppointmentRow';
 import { TaskRow } from '@/features/tasks/TaskRow';
+import { deleteAppointmentWithUndo, deleteTaskWithUndo } from '@/features/undo/deleteWithUndo';
 import { layout, sizes, spacing } from '@/theme';
 
 import type { AgendaItem } from './calendarLogic';
@@ -37,17 +39,29 @@ export function AgendaCard({
             <Fragment key={item.key}>
               {index > 0 ? <Divider inset={sizes.timeColumn + spacing.md} /> : null}
               {item.kind === 'appointment' ? (
-                <AppointmentRow
-                  appointment={item.appointment}
-                  onPress={() => onOpenAppointment(item.appointment.id)}
-                />
+                <SwipeableRow
+                  label={item.appointment.title}
+                  onEdit={() => onOpenAppointment(item.appointment.id)}
+                  onDelete={() => deleteAppointmentWithUndo(item.appointment.id)}
+                >
+                  <AppointmentRow
+                    appointment={item.appointment}
+                    onPress={() => onOpenAppointment(item.appointment.id)}
+                  />
+                </SwipeableRow>
               ) : (
-                <TaskRow
-                  task={item.task}
-                  timeColumn
-                  onToggle={() => onToggleTask(item.task.id)}
-                  onPress={() => onOpenTask(item.task.id)}
-                />
+                <SwipeableRow
+                  label={item.task.title}
+                  onEdit={() => onOpenTask(item.task.id)}
+                  onDelete={() => deleteTaskWithUndo(item.task.id)}
+                >
+                  <TaskRow
+                    task={item.task}
+                    timeColumn
+                    onToggle={() => onToggleTask(item.task.id)}
+                    onPress={() => onOpenTask(item.task.id)}
+                  />
+                </SwipeableRow>
               )}
             </Fragment>
           ))

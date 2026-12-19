@@ -4,6 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { cleanTodoTitle, createTodo } from '@/features/todos/todoLogic';
 import type { Todo } from '@/features/todos/types';
+import { insertAt, reorderByIds } from '@/lib/list';
 
 type TodosState = {
   todos: Todo[];
@@ -11,6 +12,8 @@ type TodosState = {
   renameTodo: (id: string, title: string) => void;
   toggleTodo: (id: string) => void;
   deleteTodo: (id: string) => void;
+  restoreTodo: (item: Todo, index: number) => void;
+  reorderTodos: (orderedIds: string[]) => void;
   clearCompleted: () => void;
   clearTodos: () => void;
 };
@@ -42,6 +45,14 @@ export const useTodosStore = create<TodosState>()(
           ),
         })),
       deleteTodo: (id) => set((state) => ({ todos: state.todos.filter((todo) => todo.id !== id) })),
+      restoreTodo: (item, index) =>
+        set((state) =>
+          state.todos.some((existing) => existing.id === item.id)
+            ? state
+            : { todos: insertAt(state.todos, item, index) },
+        ),
+      reorderTodos: (orderedIds) =>
+        set((state) => ({ todos: reorderByIds(state.todos, orderedIds) })),
       clearCompleted: () => set((state) => ({ todos: state.todos.filter((todo) => !todo.done) })),
       clearTodos: () => set({ todos: [] }),
     }),

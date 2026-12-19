@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react';
 
 import { AppText } from '@/components/AppText';
 import { FormScreen } from '@/components/FormScreen';
+import { deleteRecordWithUndo } from '@/features/undo/deleteWithUndo';
 import { emptyRecordInput, recordToInput } from '@/features/finance/moneyLogic';
-import { deleteReceiptImage } from '@/features/finance/receipts/receiptStorage';
 import { RecordForm } from '@/features/finance/RecordForm';
 import type { MoneyKind, MoneyRecordInput } from '@/features/finance/types';
 import { isDateKey, todayKey } from '@/lib/dates';
@@ -26,7 +26,6 @@ export default function RecordScreen() {
   );
   const addRecord = useMoneyStore((s) => s.addRecord);
   const updateRecord = useMoneyStore((s) => s.updateRecord);
-  const deleteRecord = useMoneyStore((s) => s.deleteRecord);
 
   const [start] = useState<{ initial: MoneyRecordInput | null; notice?: string }>(() => {
     if (record) return { initial: recordToInput(record) };
@@ -93,8 +92,7 @@ export default function RecordScreen() {
       onDelete={
         record
           ? () => {
-              if (record.receiptRef) deleteReceiptImage(record.receiptRef).catch(() => undefined);
-              deleteRecord(record.id);
+              deleteRecordWithUndo(record.id);
               close();
             }
           : undefined

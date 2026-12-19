@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 
 import { AppText } from '@/components/AppText';
 import { FormScreen } from '@/components/FormScreen';
+import { deleteHabitWithUndo } from '@/features/undo/deleteWithUndo';
 import { HabitForm } from '@/features/habits/HabitForm';
 import { emptyHabitInput, habitStatsLabel, habitToInput } from '@/features/habits/habitLogic';
 import { todayKey } from '@/lib/dates';
@@ -13,7 +14,6 @@ export default function HabitScreen() {
   const habit = useHabitsStore((s) => (isNew ? undefined : s.habits.find((h) => h.id === id)));
   const addHabit = useHabitsStore((s) => s.addHabit);
   const updateHabit = useHabitsStore((s) => s.updateHabit);
-  const deleteHabit = useHabitsStore((s) => s.deleteHabit);
 
   const close = () => {
     if (router.canGoBack()) {
@@ -50,7 +50,7 @@ export default function HabitScreen() {
       onDelete={
         habit
           ? () => {
-              deleteHabit(habit.id);
+              deleteHabitWithUndo(habit.id);
               close();
             }
           : undefined

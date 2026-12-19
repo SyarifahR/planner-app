@@ -6,6 +6,7 @@ import { normalizeHabitInput, toggleDoneDate } from '@/features/habits/habitLogi
 import type { Habit, HabitInput } from '@/features/habits/types';
 import type { DateKey } from '@/lib/dates';
 import { createId } from '@/lib/id';
+import { insertAt, reorderByIds } from '@/lib/list';
 
 type HabitsState = {
   habits: Habit[];
@@ -13,6 +14,8 @@ type HabitsState = {
   updateHabit: (id: string, input: HabitInput) => void;
   toggleHabit: (id: string, date: DateKey) => void;
   deleteHabit: (id: string) => void;
+  restoreHabit: (item: Habit, index: number) => void;
+  reorderHabits: (orderedIds: string[]) => void;
   clearHabits: () => void;
 };
 
@@ -53,6 +56,14 @@ export const useHabitsStore = create<HabitsState>()(
           ),
         })),
       deleteHabit: (id) => set((state) => ({ habits: state.habits.filter((h) => h.id !== id) })),
+      restoreHabit: (item, index) =>
+        set((state) =>
+          state.habits.some((existing) => existing.id === item.id)
+            ? state
+            : { habits: insertAt(state.habits, item, index) },
+        ),
+      reorderHabits: (orderedIds) =>
+        set((state) => ({ habits: reorderByIds(state.habits, orderedIds) })),
       clearHabits: () => set({ habits: [] }),
     }),
     {

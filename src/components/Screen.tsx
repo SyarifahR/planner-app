@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { layout, sizes, spacing, useTheme } from '@/theme';
 
+import { SakuraBackdrop } from './SakuraBackdrop';
 import { CollapsibleHeader, HeaderVariant } from './CollapsibleHeader';
 import { Fab, FabConfig } from './Fab';
 import { useCollapsingScroll } from './useCollapsingScroll';
@@ -33,6 +34,7 @@ export function Screen({
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <SakuraBackdrop />
       <Animated.ScrollView
         onScroll={onScroll}
         scrollEventThrottle={16}

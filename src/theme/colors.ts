@@ -63,3 +63,18 @@ export function resolvePalette(
   const useDark = mode === 'dark' || (mode === 'system' && systemScheme === 'dark');
   return useDark ? PALETTES[darkPaletteId] : PALETTES[lightPaletteId];
 }
+
+export function withAlpha(hex: string, alpha: number): string {
+  const value = hex.replace('#', '');
+  const full =
+    value.length === 3
+      ? value
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : value.slice(0, 6);
+  const a = Math.round(Math.min(1, Math.max(0, alpha)) * 255)
+    .toString(16)
+    .padStart(2, '0');
+  return `#${full}${a}`.toUpperCase();
+}

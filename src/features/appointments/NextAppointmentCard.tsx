@@ -5,6 +5,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
 import { Divider } from '@/components/Divider';
+import { SwipeableRow } from '@/components/SwipeableRow';
+import { deleteAppointmentWithUndo } from '@/features/undo/deleteWithUndo';
 import { IconCircle } from '@/components/IconCircle';
 import { formatDateLabel, formatTime } from '@/lib/dates';
 import { iconSize, radius, sizes, spacing, useTheme } from '@/theme';
@@ -93,7 +95,13 @@ export function NextAppointmentCard({ next, laterToday, now, onOpen }: NextAppoi
           {laterToday.map((item, index) => (
             <Fragment key={item.id}>
               {index > 0 ? <Divider inset={sizes.timeColumn + spacing.md} /> : null}
-              <AppointmentRow appointment={item} onPress={() => onOpen(item.id)} />
+              <SwipeableRow
+                label={item.title}
+                onEdit={() => onOpen(item.id)}
+                onDelete={() => deleteAppointmentWithUndo(item.id)}
+              >
+                <AppointmentRow appointment={item} onPress={() => onOpen(item.id)} />
+              </SwipeableRow>
             </Fragment>
           ))}
         </View>

@@ -18,6 +18,6 @@ export function sortTodos(todos: Todo[]): Todo[] {
   return [...todos].sort((a, b) => {
     if (a.done !== b.done) return a.done ? 1 : -1;
     if (a.done && b.done) return (b.doneAt ?? 0) - (a.doneAt ?? 0);
-    return b.createdAt - a.createdAt;
+    return 0;
   });
 }

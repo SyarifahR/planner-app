@@ -1,5 +1,6 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { format } from 'date-fns';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
@@ -18,9 +19,10 @@ type HabitWeekRowProps = {
   today: DateKey;
   onToggle: (date: DateKey) => void;
   onOpen: () => void;
+  handle?: ReactNode;
 };
 
-export function HabitWeekRow({ habit, days, today, onToggle, onOpen }: HabitWeekRowProps) {
+export function HabitWeekRow({ habit, days, today, onToggle, onOpen, handle }: HabitWeekRowProps) {
   const { colors } = useTheme();
   const done = new Set(habit.doneDates);
   const streak = streakLabel(habit.doneDates, today);
@@ -54,6 +56,7 @@ export function HabitWeekRow({ habit, days, today, onToggle, onOpen }: HabitWeek
         <AppText variant="caption" color="textSecondary">
           {weekCount}/{days.length}
         </AppText>
+        {handle}
       </Pressable>
       <View style={styles.strip}>
         {days.map((date) => {

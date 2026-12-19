@@ -1,12 +1,18 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { SharedValue, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, {
+  SharedValue,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { cardSurface, iconSize, layout, radius, sizes, spacing, useTheme } from '@/theme';
 
 import { AppText } from './AppText';
 import type { IconName } from './IconCircle';
+import { UndoToast } from './UndoToast';
 
 export type FabAction = {
   key: string;
@@ -124,6 +130,9 @@ export function Fab({ visible, accessibilityLabel, icon = 'add', onPress, action
             </Animated.View>
           </Pressable>
         </Animated.View>
+        <View pointerEvents="box-none" style={styles.toastWrap}>
+          <UndoToast />
+        </View>
       </View>
     </>
   );
@@ -140,6 +149,11 @@ const styles = StyleSheet.create({
     bottom: spacing.xl,
     alignItems: 'center',
     zIndex: 30,
+  },
+  toastWrap: {
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    paddingHorizontal: layout.screenPadding,
   },
   column: {
     width: '100%',

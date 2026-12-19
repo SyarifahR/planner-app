@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -12,6 +13,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { layout, radius, sizes, spacing, useTheme } from '@/theme';
 
 import { AppText } from './AppText';
+
+const SAKURA = require('../../assets/images/sakura-petals.png');
 
 export type HeaderVariant = 'gradient' | 'plain';
 
@@ -35,7 +38,7 @@ export function CollapsibleHeader({
   floating = true,
 }: CollapsibleHeaderProps) {
   const insets = useSafeAreaInsets();
-  const { colors, typography } = useTheme();
+  const { colors, typography, isDark } = useTheme();
   const isGradient = variant === 'gradient';
   const textColor = isGradient ? 'textOnGradient' : 'textPrimary';
   const titleRatio = typography.h2.style.fontSize / typography.h1.style.fontSize;
@@ -106,6 +109,13 @@ export function CollapsibleHeader({
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
+        />
+      ) : null}
+      {isGradient ? (
+        <Image
+          source={SAKURA}
+          contentFit="contain"
+          style={[styles.sakura, { opacity: isDark ? 0.4 : 0.55 }]}
         />
       ) : (
         <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.background }]} />
@@ -180,6 +190,13 @@ const styles = StyleSheet.create({
   subtitleWrap: {
     overflow: 'hidden',
     marginTop: spacing.xxs,
+  },
+  sakura: {
+    position: 'absolute',
+    right: -30,
+    bottom: -70,
+    width: 200,
+    height: 200,
   },
   edge: {
     position: 'absolute',

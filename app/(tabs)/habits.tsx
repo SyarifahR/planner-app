@@ -1,13 +1,16 @@
 import { router } from 'expo-router';
-import { Fragment, useMemo } from 'react';
+import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { Card } from '@/components/Card';
 import { Divider } from '@/components/Divider';
 import { EmptyState } from '@/components/EmptyState';
+import { ReorderableList } from '@/components/ReorderableList';
 import { Screen } from '@/components/Screen';
+import { SwipeableRow } from '@/components/SwipeableRow';
 import { lastDays, todaySummary } from '@/features/habits/habitLogic';
 import { HabitWeekRow } from '@/features/habits/HabitWeekRow';
+import { deleteHabitWithUndo } from '@/features/undo/deleteWithUndo';
 import { todayKey } from '@/lib/dates';
 import { useNow } from '@/lib/useNow';
 import { useHabitsStore } from '@/store/habitsStore';
@@ -16,6 +19,8 @@ import { spacing } from '@/theme';
 export default function HabitsScreen() {
   const habits = useHabitsStore((s) => s.habits);
   const toggleHabit = useHabitsStore((s) => s.toggleHabit);
+  const reorderHabits = useHabitsStore((s) => s.reorderHabits);
+  const openHabit = (id: string) => router.push({ pathname: '/habit/[id]', params: { id } });
   const now = useNow();
   const today = todayKey(now);
   const days = useMemo(() => lastDays(today), [today]);
@@ -45,18 +50,29 @@ export default function HabitsScreen() {
         />
       ) : (
         <Card style={styles.card}>
-          {habits.map((habit, index) => (
-            <Fragment key={habit.id}>
-              {index > 0 ? <Divider /> : null}
-              <HabitWeekRow
-                habit={habit}
-                days={days}
-                today={today}
-                onToggle={(date) => toggleHabit(habit.id, date)}
-                onOpen={() => router.push({ pathname: '/habit/[id]', params: { id: habit.id } })}
-              />
-            </Fragment>
-          ))}
+          <ReorderableList
+            items={habits}
+            keyOf={(habit) => habit.id}
+            labelOf={(habit) => habit.name}
+            onReorder={reorderHabits}
+            renderDivider={() => <Divider />}
+            renderItem={(habit, { handle }) => (
+              <SwipeableRow
+                label={habit.name}
+                onEdit={() => openHabit(habit.id)}
+                onDelete={() => deleteHabitWithUndo(habit.id)}
+              >
+                <HabitWeekRow
+                  habit={habit}
+                  days={days}
+                  today={today}
+                  onToggle={(date) => toggleHabit(habit.id, date)}
+                  onOpen={() => openHabit(habit.id)}
+                  handle={habits.length > 1 ? handle : null}
+                />
+              </SwipeableRow>
+            )}
+          />
         </Card>
       )}
     </Screen>

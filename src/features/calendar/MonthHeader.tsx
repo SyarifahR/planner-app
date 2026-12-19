@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { DateKey, fromDateKey } from '@/lib/dates';
-import { hitSlopFor, iconSize, layout, sizes, spacing, useTheme } from '@/theme';
+import { hitSlopFor, iconSize, layout, sizes, spacing, useTheme, withAlpha } from '@/theme';
 
 import { weekdayLabels } from './calendarLogic';
 
@@ -58,7 +58,10 @@ export function MonthHeader({ selected, onPrevious, onNext }: MonthHeaderProps) 
   const { colors } = useTheme();
   return (
     <View
-      style={[styles.sticky, { backgroundColor: colors.background, borderColor: colors.border }]}
+      style={[
+        styles.sticky,
+        { backgroundColor: withAlpha(colors.background, 0.94), borderColor: colors.border },
+      ]}
     >
       <PeriodNav
         label={format(fromDateKey(selected), 'MMMM yyyy')}

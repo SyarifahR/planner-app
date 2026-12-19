@@ -22,7 +22,19 @@ jest.mock('react-native-reanimated', () => {
       const progress = (value - input[0]) / (input[input.length - 1] - input[0]);
       return output[0] + progress * (output[output.length - 1] - output[0]);
     },
-    useSharedValue: (initial) => ({ value: initial }),
+    useSharedValue: (initial) => {
+      const shared = { value: initial };
+      shared.get = () => shared.value;
+      shared.set = (next) => {
+        shared.value = next;
+      };
+      return shared;
+    },
+    useReducedMotion: () => true,
+    withRepeat: identity,
+    Easing: { inOut: identity, quad: identity },
+    FadeInDown: { duration: () => undefined },
+    FadeOutDown: { duration: () => undefined },
     useAnimatedStyle: (factory) => factory(),
     useAnimatedScrollHandler: () => () => {},
     withTiming: identity,
@@ -124,4 +136,38 @@ jest.mock('expo-file-system', () => {
 jest.mock('react-native-webview', () => {
   const { View } = require('react-native');
   return { WebView: View, default: View };
+});
+
+jest.mock('expo-image', () => {
+  const { Image } = require('react-native');
+  return { Image };
+});
+
+jest.mock('react-native-worklets', () => ({
+  scheduleOnRN: (fn, ...args) => fn(...args),
+}));
+
+jest.mock('react-native-gesture-handler', () => {
+  const { View } = require('react-native');
+  return {
+    GestureHandlerRootView: View,
+    GestureDetector: ({ children }) => children,
+    usePanGesture: () => ({}),
+  };
+});
+
+jest.mock('react-native-gesture-handler/ReanimatedSwipeable', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  const methods = { close: () => {}, openLeft: () => {}, openRight: () => {}, reset: () => {} };
+  const Swipeable = React.forwardRef(function Swipeable({ children, renderRightActions }, ref) {
+    React.useImperativeHandle(ref, () => methods);
+    return React.createElement(
+      View,
+      null,
+      children,
+      renderRightActions ? renderRightActions({ value: 0 }, { value: 0 }, methods) : null,
+    );
+  });
+  return { __esModule: true, default: Swipeable };
 });

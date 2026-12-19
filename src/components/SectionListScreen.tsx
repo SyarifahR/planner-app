@@ -4,6 +4,7 @@ import Animated from 'react-native-reanimated';
 
 import { layout, sizes, spacing, useTheme } from '@/theme';
 
+import { SakuraBackdrop } from './SakuraBackdrop';
 import { CollapsibleHeader } from './CollapsibleHeader';
 import { Fab, FabConfig } from './Fab';
 import { useCollapsingScroll } from './useCollapsingScroll';
@@ -37,6 +38,7 @@ export function SectionListScreen<ItemT, SectionT>({
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <SakuraBackdrop />
       <CollapsibleHeader
         title={title}
         subtitle={subtitle}

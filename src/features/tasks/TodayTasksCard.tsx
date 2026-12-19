@@ -4,6 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
 import { Divider } from '@/components/Divider';
+import { SwipeableRow } from '@/components/SwipeableRow';
+import { deleteTaskWithUndo } from '@/features/undo/deleteWithUndo';
 import { spacing } from '@/theme';
 
 import { TaskRow } from './TaskRow';
@@ -29,12 +31,18 @@ export function TodayTasksCard({ overdue, today, onToggle, onOpen }: TodayTasksC
           {overdue.map((task, index) => (
             <Fragment key={task.id}>
               {index > 0 ? <Divider inset={ROW_INSET} /> : null}
-              <TaskRow
-                task={task}
-                overdue
-                onToggle={() => onToggle(task.id)}
-                onPress={() => onOpen(task.id)}
-              />
+              <SwipeableRow
+                label={task.title}
+                onEdit={() => onOpen(task.id)}
+                onDelete={() => deleteTaskWithUndo(task.id)}
+              >
+                <TaskRow
+                  task={task}
+                  overdue
+                  onToggle={() => onToggle(task.id)}
+                  onPress={() => onOpen(task.id)}
+                />
+              </SwipeableRow>
             </Fragment>
           ))}
         </View>
@@ -50,11 +58,17 @@ export function TodayTasksCard({ overdue, today, onToggle, onOpen }: TodayTasksC
           {today.map((task, index) => (
             <Fragment key={task.id}>
               {index > 0 ? <Divider inset={ROW_INSET} /> : null}
-              <TaskRow
-                task={task}
-                onToggle={() => onToggle(task.id)}
-                onPress={() => onOpen(task.id)}
-              />
+              <SwipeableRow
+                label={task.title}
+                onEdit={() => onOpen(task.id)}
+                onDelete={() => deleteTaskWithUndo(task.id)}
+              >
+                <TaskRow
+                  task={task}
+                  onToggle={() => onToggle(task.id)}
+                  onPress={() => onOpen(task.id)}
+                />
+              </SwipeableRow>
             </Fragment>
           ))}
         </View>

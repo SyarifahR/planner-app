@@ -7,6 +7,7 @@ import { SegmentedControl, SegmentOption } from '@/components/SegmentedControl';
 import { RemindersSettingsCard } from '@/features/reminders/RemindersSettingsCard';
 import { DataSettingsCard } from '@/features/settings/DataSettingsCard';
 import { PaletteTile } from '@/features/settings/PaletteTile';
+import { ProfileSettingsCard } from '@/features/settings/ProfileSettingsCard';
 import { WeatherSettingsCard } from '@/features/settings/WeatherSettingsCard';
 import { useSettingsStore } from '@/store/settingsStore';
 import {
@@ -35,6 +36,8 @@ export default function SettingsScreen() {
 
   return (
     <Screen title="Settings" subtitle={`Showing ${palette.name}`} headerVariant="plain">
+      <ProfileSettingsCard />
+
       <Card style={styles.card}>
         <AppText variant="h3">Appearance</AppText>
 

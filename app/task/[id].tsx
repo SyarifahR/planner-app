@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 
 import { AppText } from '@/components/AppText';
 import { FormScreen } from '@/components/FormScreen';
+import { deleteTaskWithUndo } from '@/features/undo/deleteWithUndo';
 import { TaskForm } from '@/features/tasks/TaskForm';
 import { emptyTaskInput, taskToInput } from '@/features/tasks/taskLogic';
 import { isDateKey, todayKey } from '@/lib/dates';
@@ -13,7 +14,6 @@ export default function TaskScreen() {
   const task = useTasksStore((s) => (isNew ? undefined : s.tasks.find((item) => item.id === id)));
   const addTask = useTasksStore((s) => s.addTask);
   const updateTask = useTasksStore((s) => s.updateTask);
-  const deleteTask = useTasksStore((s) => s.deleteTask);
 
   const close = () => {
     if (router.canGoBack()) {
@@ -51,7 +51,7 @@ export default function TaskScreen() {
       onDelete={
         task
           ? () => {
-              deleteTask(task.id);
+              deleteTaskWithUndo(task.id);
               close();
             }
           : undefined

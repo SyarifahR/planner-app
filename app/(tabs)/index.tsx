@@ -15,6 +15,7 @@ import {
 import { NextAppointmentCard } from '@/features/appointments/NextAppointmentCard';
 import { todaySummary } from '@/features/habits/habitLogic';
 import { TodayHabitsCard } from '@/features/habits/TodayHabitsCard';
+import { greetingTitle } from '@/features/profile/profileLogic';
 import { ReminderBanner } from '@/features/reminders/ReminderBanner';
 import { useDueReminders } from '@/features/reminders/useReminders';
 import { completionSummary, overdueTasks, tasksForDate } from '@/features/tasks/taskLogic';
@@ -26,10 +27,12 @@ import { WeatherCard } from '@/features/weather/WeatherCard';
 import { useNow } from '@/lib/useNow';
 import { useAppointmentsStore } from '@/store/appointmentsStore';
 import { useHabitsStore } from '@/store/habitsStore';
+import { useProfileStore } from '@/store/profileStore';
 import { useRemindersStore } from '@/store/remindersStore';
 import { useTasksStore } from '@/store/tasksStore';
 
 export default function TodayScreen() {
+  const name = useProfileStore((s) => s.name);
   const tasks = useTasksStore((s) => s.tasks);
   const toggleTask = useTasksStore((s) => s.toggleTask);
   const appointments = useAppointmentsStore((s) => s.appointments);
@@ -113,7 +116,7 @@ export default function TodayScreen() {
   return (
     <>
       <Screen
-        title="Today"
+        title={greetingTitle(name, now)}
         subtitle={format(now, 'EEEE, d MMMM yyyy')}
         fab={{ accessibilityLabel: 'Add new', actions }}
       >
@@ -202,6 +205,7 @@ export default function TodayScreen() {
             habits={habits}
             today={today}
             onToggle={(id) => toggleHabit(id, today)}
+            onOpen={(id) => router.push({ pathname: '/habit/[id]', params: { id } })}
           />
         )}
       </Screen>

@@ -1,10 +1,18 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { hitSlopFor, iconSize, layout, sizes, spacing, useTheme } from '@/theme';
 
+import { SakuraBackdrop } from './SakuraBackdrop';
 import { AppText } from './AppText';
 import { PrimaryButton, TextButton } from './Buttons';
 
@@ -16,12 +24,19 @@ type FormScreenProps = {
   children: ReactNode;
 };
 
-export function FormScreen({ title, onClose, onSave, saveLabel = 'Save', children }: FormScreenProps) {
+export function FormScreen({
+  title,
+  onClose,
+  onSave,
+  saveLabel = 'Save',
+  children,
+}: FormScreenProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <SakuraBackdrop variant="form" />
       <View
         style={[
           styles.topBar,

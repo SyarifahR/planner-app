@@ -36,6 +36,10 @@ export const sizes = {
   headerExpanded: 88,
   headerCollapsed: 52,
   hitTarget: 44,
+  logo: 112,
+  logoHalo: 148,
+  avatar: 40,
+  welcomeWidth: 420,
 } as const;
 
 export const iconSize = {
