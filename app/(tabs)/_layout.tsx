@@ -16,6 +16,7 @@ const TABS: TabConfig[] = [
   { name: 'index', title: 'Today', icon: 'today' },
   { name: 'calendar', title: 'Calendar', icon: 'calendar-month' },
   { name: 'habits', title: 'Habits', icon: 'repeat' },
+  { name: 'money', title: 'Money', icon: 'account-balance-wallet' },
   { name: 'settings', title: 'Settings', icon: 'settings' },
 ];
 

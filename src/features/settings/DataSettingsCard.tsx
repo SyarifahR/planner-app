@@ -8,6 +8,7 @@ import { confirmAction } from '@/lib/confirm';
 import { useAppointmentsStore } from '@/store/appointmentsStore';
 import { clearAllData, countLabel, DataCounts } from '@/store/clearData';
 import { useHabitsStore } from '@/store/habitsStore';
+import { useMoneyStore } from '@/store/moneyStore';
 import { useTasksStore } from '@/store/tasksStore';
 import { useTodosStore } from '@/store/todosStore';
 import { spacing } from '@/theme';
@@ -18,14 +19,15 @@ export function DataSettingsCard() {
     todos: useTodosStore((s) => s.todos.length),
     appointments: useAppointmentsStore((s) => s.appointments.length),
     habits: useHabitsStore((s) => s.habits.length),
+    records: useMoneyStore((s) => s.records.length),
   };
   const summary = countLabel(counts);
-  const empty = counts.tasks + counts.todos + counts.appointments + counts.habits === 0;
+  const empty = Object.values(counts).every((count) => count === 0);
 
   const clear = async () => {
     const confirmed = await confirmAction({
       title: 'Clear all data?',
-      message: `This deletes ${summary.replaceAll(' · ', ', ')} and their reminders from this device. It can’t be undone. Your appearance and weather location stay.`,
+      message: `This deletes ${summary.replaceAll(' · ', ', ')} with their reminders and receipt images from this device. It can’t be undone. Your appearance and weather location stay.`,
       confirmLabel: 'Clear all',
       destructive: true,
     });

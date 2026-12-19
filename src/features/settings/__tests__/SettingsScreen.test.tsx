@@ -4,7 +4,9 @@ import SettingsScreen from '@/../app/(tabs)/settings';
 import { confirmAction } from '@/lib/confirm';
 import { emptyTaskInput } from '@/features/tasks/taskLogic';
 import { todayKey } from '@/lib/dates';
+import { emptyRecordInput } from '@/features/finance/moneyLogic';
 import { useHabitsStore } from '@/store/habitsStore';
+import { useMoneyStore } from '@/store/moneyStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useTasksStore } from '@/store/tasksStore';
 import { useTodosStore } from '@/store/todosStore';
@@ -19,6 +21,7 @@ describe('Settings screen', () => {
     useTasksStore.getState().clearTasks();
     useTodosStore.getState().clearTodos();
     useHabitsStore.getState().clearHabits();
+    useMoneyStore.getState().clearRecords();
     useSettingsStore.getState().resetSettings();
     mockPush.mockClear();
   });
@@ -33,10 +36,11 @@ describe('Settings screen', () => {
     useTasksStore.getState().addTask({ ...emptyTaskInput(todayKey()), title: 'Pay bills' });
     useTodosStore.getState().addTodo('Buy milk');
     useHabitsStore.getState().addHabit({ name: 'Read', icon: 'menu-book' });
+    useMoneyStore.getState().addRecord({ ...emptyRecordInput(todayKey()), amount: '5' });
     useSettingsStore.getState().setThemeMode('dark');
 
     await renderWithTheme(<SettingsScreen />);
-    expect(screen.getByText('1 task · 1 to-do · 1 habit')).toBeTruthy();
+    expect(screen.getByText('1 task · 1 to-do · 1 habit · 1 money record')).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Clear all data' }));
     expect(confirmAction).toHaveBeenCalledWith(
@@ -45,6 +49,7 @@ describe('Settings screen', () => {
     expect(useTasksStore.getState().tasks).toHaveLength(0);
     expect(useTodosStore.getState().todos).toHaveLength(0);
     expect(useHabitsStore.getState().habits).toHaveLength(0);
+    expect(useMoneyStore.getState().records).toHaveLength(0);
     expect(useSettingsStore.getState().themeMode).toBe('dark');
     expect(screen.getByText('Nothing saved yet')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Clear all data' })).toBeNull();

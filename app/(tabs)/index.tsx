@@ -92,6 +92,22 @@ export default function TodayScreen() {
       onPress: newAppointment,
     },
     { key: 'habit', label: 'Habit', icon: 'repeat', onPress: newHabit },
+    {
+      key: 'expense',
+      label: 'Expense',
+      icon: 'remove-circle-outline',
+      onPress: () =>
+        router.push({
+          pathname: '/record/[id]',
+          params: { id: 'new', kind: 'expense', date: today },
+        }),
+    },
+    {
+      key: 'scan',
+      label: 'Scan receipt',
+      icon: 'document-scanner',
+      onPress: () => router.push('/scan'),
+    },
   ];
 
   return (

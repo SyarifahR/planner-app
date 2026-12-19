@@ -77,3 +77,51 @@ jest.mock('expo-notifications', () => ({
 }));
 
 global.fetch = jest.fn(() => Promise.reject(new TypeError('Network request failed')));
+
+jest.mock('expo-image-picker', () => ({
+  requestCameraPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),
+  launchCameraAsync: jest.fn(() => Promise.resolve({ canceled: true, assets: null })),
+  launchImageLibraryAsync: jest.fn(() => Promise.resolve({ canceled: true, assets: null })),
+}));
+
+jest.mock('expo-image-manipulator', () => ({
+  SaveFormat: { JPEG: 'jpeg', PNG: 'png' },
+  ImageManipulator: {
+    manipulate: jest.fn(() => ({
+      resize: jest.fn(),
+      renderAsync: jest.fn(() =>
+        Promise.resolve({
+          saveAsync: jest.fn(() =>
+            Promise.resolve({ uri: 'file:///receipt.jpg', base64: 'abc', width: 10, height: 10 }),
+          ),
+        }),
+      ),
+    })),
+  },
+}));
+
+jest.mock('expo-file-system', () => {
+  class MockFile {
+    constructor(...parts) {
+      this.uri = parts.map((part) => (typeof part === 'string' ? part : part.uri)).join('/');
+      this.exists = true;
+    }
+    copy() {
+      return Promise.resolve();
+    }
+    delete() {}
+  }
+  class MockDirectory extends MockFile {
+    create() {}
+  }
+  return {
+    File: MockFile,
+    Directory: MockDirectory,
+    Paths: { document: { uri: 'file:///documents' } },
+  };
+});
+
+jest.mock('react-native-webview', () => {
+  const { View } = require('react-native');
+  return { WebView: View, default: View };
+});

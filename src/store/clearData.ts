@@ -1,5 +1,8 @@
+import { deleteAllReceiptImages } from '@/features/finance/receipts/receiptStorage';
+
 import { useAppointmentsStore } from './appointmentsStore';
 import { useHabitsStore } from './habitsStore';
+import { useMoneyStore } from './moneyStore';
 import { useRemindersStore } from './remindersStore';
 import { useTasksStore } from './tasksStore';
 import { useTodosStore } from './todosStore';
@@ -10,6 +13,7 @@ export type DataCounts = {
   todos: number;
   appointments: number;
   habits: number;
+  records: number;
 };
 
 export function countLabel(counts: DataCounts): string {
@@ -19,6 +23,7 @@ export function countLabel(counts: DataCounts): string {
       [counts.todos, 'to-do'],
       [counts.appointments, 'appointment'],
       [counts.habits, 'habit'],
+      [counts.records, 'money record'],
     ] as const
   )
     .filter(([count]) => count > 0)
@@ -33,4 +38,6 @@ export function clearAllData() {
   useHabitsStore.getState().clearHabits();
   useRemindersStore.getState().clearReminderState();
   useWeatherStore.getState().clearWeather();
+  useMoneyStore.getState().clearRecords();
+  deleteAllReceiptImages().catch(() => undefined);
 }
