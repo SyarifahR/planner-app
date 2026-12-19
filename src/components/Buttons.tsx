@@ -14,8 +14,21 @@ type ButtonProps = {
   accessibilityLabel?: string;
 };
 
-export function PrimaryButton({ label, onPress, icon, style, accessibilityLabel }: ButtonProps) {
+type PrimaryButtonProps = ButtonProps & {
+  tone?: Extract<ColorToken, 'primary' | 'error'>;
+};
+
+export function PrimaryButton({
+  label,
+  onPress,
+  icon,
+  style,
+  accessibilityLabel,
+  tone = 'primary',
+}: PrimaryButtonProps) {
   const { colors } = useTheme();
+  const fill = tone === 'primary' ? colors.primary : colors.error;
+  const pressedFill = tone === 'primary' ? colors.primaryPressed : colors.error;
   return (
     <Pressable
       accessibilityRole="button"
@@ -23,11 +36,14 @@ export function PrimaryButton({ label, onPress, icon, style, accessibilityLabel 
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        { backgroundColor: pressed ? colors.primaryPressed : colors.primary },
+        { backgroundColor: pressed ? pressedFill : fill },
+        pressed && tone === 'error' && styles.pressed,
         style,
       ]}
     >
-      {icon ? <MaterialIcons name={icon} size={iconSize.inline} color={colors.textOnPrimary} /> : null}
+      {icon ? (
+        <MaterialIcons name={icon} size={iconSize.inline} color={colors.textOnPrimary} />
+      ) : null}
       <AppText variant="button" color="textOnPrimary">
         {label}
       </AppText>

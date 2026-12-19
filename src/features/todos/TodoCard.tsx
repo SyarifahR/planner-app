@@ -14,6 +14,7 @@ import { useTodosStore } from '@/store/todosStore';
 import { iconSize, radius, sizes, spacing, useTheme } from '@/theme';
 
 import { sortTodos } from './todoLogic';
+import { TodoReminderSheet } from './TodoReminderSheet';
 import { TodoRow } from './TodoRow';
 import { TODO_MAX_LENGTH } from './types';
 
@@ -31,6 +32,7 @@ export function TodoCard({ previewCount = TODO_PREVIEW_COUNT }: TodoCardProps) {
   const renameTodo = useTodosStore((s) => s.renameTodo);
   const reorderTodos = useTodosStore((s) => s.reorderTodos);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [reminderId, setReminderId] = useState<string | null>(null);
   const clearCompleted = useTodosStore((s) => s.clearCompleted);
   const [draft, setDraft] = useState('');
   const [expanded, setExpanded] = useState(false);
@@ -118,6 +120,7 @@ export function TodoCard({ previewCount = TODO_PREVIEW_COUNT }: TodoCardProps) {
                   setEditingId(null);
                 }}
                 onCancelEdit={() => setEditingId(null)}
+                onReminder={() => setReminderId(todo.id)}
               />
             </SwipeableRow>
           )}
@@ -144,6 +147,10 @@ export function TodoCard({ previewCount = TODO_PREVIEW_COUNT }: TodoCardProps) {
           ) : null}
         </View>
       ) : null}
+      <TodoReminderSheet
+        todo={todos.find((todo) => todo.id === reminderId) ?? null}
+        onClose={() => setReminderId(null)}
+      />
     </Card>
   );
 }

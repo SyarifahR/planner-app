@@ -1,3 +1,4 @@
+import { MaterialIcons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -5,8 +6,9 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Checkbox } from '@/components/Checkbox';
 import { noFocusOutline } from '@/lib/web';
-import { radius, sizes, spacing, useTheme } from '@/theme';
+import { hitSlopFor, iconSize, radius, sizes, spacing, useTheme } from '@/theme';
 
+import { isReminderInFuture, todoReminderLabel } from './todoLogic';
 import { Todo, TODO_MAX_LENGTH } from './types';
 
 type TodoRowProps = {
@@ -18,6 +20,7 @@ type TodoRowProps = {
   onStartEdit: () => void;
   onRename: (title: string) => void;
   onCancelEdit: () => void;
+  onReminder?: () => void;
 };
 
 export function TodoRow({
@@ -29,7 +32,12 @@ export function TodoRow({
   onStartEdit,
   onRename,
   onCancelEdit,
+  onReminder,
 }: TodoRowProps) {
+  const { colors } = useTheme();
+  const remindAt = todo.done ? null : (todo.remindAt ?? null);
+  const upcoming = remindAt ? isReminderInFuture(remindAt) : false;
+  const reminderText = remindAt ? todoReminderLabel(remindAt) : null;
   return (
     <View style={styles.row}>
       <Checkbox
@@ -42,7 +50,7 @@ export function TodoRow({
       ) : (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={todo.title}
+          accessibilityLabel={reminderText ? `${todo.title}, reminder ${reminderText}` : todo.title}
           accessibilityHint="Edit this to-do"
           accessibilityActions={[{ name: 'delete', label: 'Delete' }]}
           onAccessibilityAction={(event) => {
@@ -57,6 +65,35 @@ export function TodoRow({
           >
             {todo.title}
           </AppText>
+          {reminderText ? (
+            <View style={styles.reminder}>
+              <MaterialIcons
+                name={upcoming ? 'alarm' : 'alarm-off'}
+                size={iconSize.meta}
+                color={upcoming ? colors.primary : colors.textSecondary}
+              />
+              <AppText variant="caption" color={upcoming ? 'primary' : 'textSecondary'}>
+                {reminderText}
+              </AppText>
+            </View>
+          ) : null}
+        </Pressable>
+      )}
+      {editing || todo.done || !onReminder ? null : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            remindAt ? `Change reminder for ${todo.title}` : `Set reminder for ${todo.title}`
+          }
+          onPress={onReminder}
+          hitSlop={hitSlopFor(iconSize.list)}
+          style={({ pressed }) => pressed && styles.pressed}
+        >
+          <MaterialIcons
+            name={remindAt ? 'alarm-on' : 'alarm-add'}
+            size={iconSize.list}
+            color={remindAt ? colors.primary : colors.textSecondary}
+          />
         </Pressable>
       )}
       {editing ? null : handle}
@@ -120,6 +157,11 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.6,
+  },
+  reminder: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xxs,
   },
   done: {
     textDecorationLine: 'line-through',

@@ -15,8 +15,8 @@ function openPath(path: string) {
 }
 
 export function ReminderManager() {
-  const reminders = useAllReminders();
   const now = useNow(15_000);
+  const reminders = useAllReminders(now);
   const notified = useRemindersStore((s) => s.notified);
   const markNotified = useRemindersStore((s) => s.markNotified);
   const prune = useRemindersStore((s) => s.prune);

@@ -1,5 +1,7 @@
 import type { Appointment } from '@/features/appointments/types';
+import type { Habit } from '@/features/habits/types';
 import type { Task } from '@/features/tasks/types';
+import type { Todo } from '@/features/todos/types';
 
 import {
   appointmentReminder,
@@ -7,9 +9,11 @@ import {
   dueReminders,
   eventTime,
   fireTime,
+  habitReminders,
   relativeLabel,
   remindersToSchedule,
   taskReminder,
+  todoReminder,
 } from '../reminderLogic';
 
 const MINUTE = 60_000;
@@ -141,5 +145,55 @@ describe('relativeLabel', () => {
     expect(relativeLabel(meeting, at('2026-12-19', '14:10'))).toBe('Started 10 min ago');
     expect(relativeLabel(reminder, at('2026-12-19', '12:30'))).toBe('Due in 3 hours, 3:30 pm');
     expect(relativeLabel(reminder, at('2026-12-18', '15:30'))).toBe('Due tomorrow at 3:30 pm');
+  });
+});
+
+describe('habit and to-do reminders', () => {
+  const habit: Habit = {
+    id: 'h1',
+    name: 'Morning walk',
+    icon: 'directions-run',
+    doneDates: ['2026-12-19', '2026-12-21'],
+    reminderTime: '07:00',
+    createdAt: 1,
+    updatedAt: 1,
+  };
+
+  it('reminds on each of the next days the habit is not done yet', () => {
+    const reminders = habitReminders(habit, '2026-12-19', 4);
+    expect(reminders.map((r) => r.key)).toEqual(['habit:h1:2026-12-20', 'habit:h1:2026-12-22']);
+    expect(reminders[0].fireAt).toBe(at('2026-12-20', '07:00'));
+    expect(reminders[0].path).toBe('/tasks?view=habits');
+    expect(reminders[0].expiresAt).toBe(at('2026-12-20', '10:00'));
+  });
+
+  it('skips habits without a reminder time', () => {
+    expect(habitReminders({ ...habit, reminderTime: null }, '2026-12-19')).toEqual([]);
+    expect(habitReminders({ ...habit, reminderTime: undefined }, '2026-12-19')).toEqual([]);
+  });
+
+  it('reminds about an open to-do at its time only', () => {
+    const todo: Todo = {
+      id: 'd1',
+      title: 'Return library book',
+      done: false,
+      createdAt: 1,
+      doneAt: null,
+      remindAt: { date: '2026-12-20', time: '17:30' },
+    };
+    const reminder = todoReminder(todo)!;
+    expect(reminder.fireAt).toBe(at('2026-12-20', '17:30'));
+    expect(reminder.path).toBe('/todos');
+    expect(todoReminder({ ...todo, done: true })).toBeNull();
+    expect(todoReminder({ ...todo, remindAt: null })).toBeNull();
+  });
+
+  it('collects every kind and labels a passed habit time kindly', () => {
+    const all = collectReminders([task({})], [], [habit], [], '2026-12-19');
+    expect(all.map((r) => r.kind)).toEqual(['task', ...Array(5).fill('habit')]);
+    const first = habitReminders(habit, '2026-12-20', 1)[0];
+    expect(relativeLabel(first, at('2026-12-20', '07:20'))).toBe(
+      'Daily habit, planned for 7:00 am',
+    );
   });
 });

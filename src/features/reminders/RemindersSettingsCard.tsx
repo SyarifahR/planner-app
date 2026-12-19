@@ -37,7 +37,8 @@ function describe(
       return {
         icon: 'notifications-active',
         title: 'Notifications are on',
-        detail: 'Task and appointment reminders arrive even when the app is closed.',
+        detail:
+          'Reminders for tasks, appointments, habits and to-dos arrive even when the app is closed.',
       };
     }
     if (permission.status === 'denied') {
@@ -52,7 +53,8 @@ function describe(
     return {
       icon: 'notifications-off',
       title: 'Notifications are off',
-      detail: 'Allow them to get task and appointment reminders on this phone.',
+      detail:
+        'Allow them to get reminders for tasks, appointments, habits and to-dos on this phone.',
       action: { label: 'Allow notifications', kind: 'request' },
     };
   }
@@ -80,8 +82,8 @@ function describe(
 
 export function RemindersSettingsCard() {
   const { permission, request, scheduling } = useNotificationPermission();
-  const reminders = useAllReminders();
   const now = useNow();
+  const reminders = useAllReminders(now);
   const upcoming = reminders.filter((reminder) => reminder.fireAt > now.getTime()).length;
   const copy = describe(scheduling, permission);
 
@@ -114,7 +116,7 @@ export function RemindersSettingsCard() {
       ) : null}
       <AppText variant="caption" color="textSecondary">
         {upcoming === 0
-          ? 'No reminders set. Add one to a task with a time, or to an appointment.'
+          ? 'No reminders set. Add one to a task, appointment, habit or to-do.'
           : `${upcoming} upcoming reminder${upcoming === 1 ? '' : 's'} set.`}
         {scheduling === 'system' ? '' : ' Web reminders only show while the app is open.'}
       </AppText>

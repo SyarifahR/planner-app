@@ -7,6 +7,8 @@ import { todayKey } from '@/lib/dates';
 import { emptyRecordInput } from '@/features/finance/moneyLogic';
 import { useHabitsStore } from '@/store/habitsStore';
 import { useMoneyStore } from '@/store/moneyStore';
+import { useProfileStore } from '@/store/profileStore';
+import { countSampleItems, endDemoMode } from '@/store/sampleData';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useTasksStore } from '@/store/tasksStore';
 import { useTodosStore } from '@/store/todosStore';
@@ -23,7 +25,22 @@ describe('Settings screen', () => {
     useHabitsStore.getState().clearHabits();
     useMoneyStore.getState().clearRecords();
     useSettingsStore.getState().resetSettings();
+    endDemoMode();
     mockPush.mockClear();
+  });
+
+  it('turns demo mode on and offers to turn it off', async () => {
+    await renderWithTheme(<SettingsScreen />);
+    expect(screen.getByText('Demo mode is off')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Turn on demo mode' }));
+    expect(useProfileStore.getState().demoMode).toBe(true);
+    expect(countSampleItems()).toBeGreaterThan(0);
+    expect(screen.getByText('Demo mode is on')).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Turn off demo mode' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Proceed to turn off' }));
+    expect(useProfileStore.getState().demoMode).toBe(false);
+    expect(countSampleItems()).toBe(0);
   });
 
   it('shows the weather location and opens the search', async () => {

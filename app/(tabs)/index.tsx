@@ -156,9 +156,12 @@ export default function TodayScreen() {
         <ReminderBanner
           reminders={dueReminders}
           now={now}
-          onOpen={(reminder) =>
-            reminder.kind === 'task' ? openTask(reminder.itemId) : openAppointment(reminder.itemId)
-          }
+          onOpen={(reminder) => {
+            if (reminder.kind === 'task') openTask(reminder.itemId);
+            else if (reminder.kind === 'appointment') openAppointment(reminder.itemId);
+            else if (reminder.kind === 'habit') goToHabits();
+            else router.navigate('/todos');
+          }}
           onDismiss={(reminder) => dismissReminder(reminder.fireKey, reminder.expiresAt)}
         />
 

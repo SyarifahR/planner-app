@@ -8,6 +8,7 @@ import {
 import { useAppointmentsStore } from './appointmentsStore';
 import { useHabitsStore } from './habitsStore';
 import { useMoneyStore } from './moneyStore';
+import { useProfileStore } from './profileStore';
 import { useTasksStore } from './tasksStore';
 import { useTodosStore } from './todosStore';
 
@@ -38,4 +39,19 @@ export function countSampleItems(): number {
     useHabitsStore.getState().habits,
     useMoneyStore.getState().records,
   ].reduce((sum, list) => sum + list.filter((item) => isSampleId(item.id)).length, 0);
+}
+
+export function startDemoMode(now: Date = new Date()): void {
+  loadSampleData(now);
+  useProfileStore.getState().setDemoMode(true);
+}
+
+export function resolveUnknownDemoMode(): void {
+  if (useProfileStore.getState().demoMode !== null) return;
+  useProfileStore.getState().setDemoMode(countSampleItems() > 0);
+}
+
+export function endDemoMode(): void {
+  removeSampleData();
+  useProfileStore.getState().setDemoMode(false);
 }

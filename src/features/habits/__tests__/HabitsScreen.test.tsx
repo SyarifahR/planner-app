@@ -77,6 +77,10 @@ describe('HabitForm', () => {
     await fireEvent.changeText(screen.getByLabelText('Habit'), 'Drink water');
     await fireEvent.press(screen.getByRole('radio', { name: 'Water' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Add habit' }));
-    expect(onSubmit).toHaveBeenCalledWith({ name: 'Drink water', icon: 'water-drop' });
+    expect(onSubmit).toHaveBeenCalledWith({
+      name: 'Drink water',
+      icon: 'water-drop',
+      reminderTime: null,
+    });
   });
 });

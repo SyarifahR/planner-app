@@ -20,6 +20,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ReminderManager } from '@/features/reminders/ReminderManager';
 import { useAppHydrated } from '@/store/hydration';
+import { resolveUnknownDemoMode } from '@/store/sampleData';
 import { useProfileStore } from '@/store/profileStore';
 import { fontFamilies, ThemeProvider, useTheme } from '@/theme';
 
@@ -35,6 +36,10 @@ export default function RootLayout() {
   });
   const hydrated = useAppHydrated();
   const ready = (fontsLoaded || !!fontError) && hydrated;
+
+  useEffect(() => {
+    if (hydrated) resolveUnknownDemoMode();
+  }, [hydrated]);
 
   useEffect(() => {
     if (ready) {

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { DateTimeField } from '@/components/DateTimeField';
 import { TextButton } from '@/components/Buttons';
 import { FormScreen } from '@/components/FormScreen';
 import { TextField } from '@/components/TextField';
@@ -74,6 +75,22 @@ export function HabitForm({ mode, initial, stats, onSubmit, onDelete, onClose }:
           Icon
         </AppText>
         <HabitIconPicker value={input.icon} onChange={(icon) => update('icon', icon)} />
+      </View>
+
+      <View style={styles.field}>
+        <DateTimeField
+          mode="time"
+          label="Daily reminder"
+          placeholder="No reminder"
+          value={input.reminderTime ?? null}
+          onChange={(value) => update('reminderTime', value)}
+          clearable
+        />
+        <AppText variant="caption" color="textSecondary">
+          {input.reminderTime
+            ? 'You get a notification at this time on days you haven’t ticked it yet.'
+            : 'Pick a time to get a daily nudge.'}
+        </AppText>
       </View>
 
       {stats ? (

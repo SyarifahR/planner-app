@@ -10,6 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { DemoTag } from '@/features/demo/DemoTag';
 import { layout, radius, sizes, spacing, useTheme } from '@/theme';
 
 import { AppText } from './AppText';
@@ -129,9 +130,10 @@ export function CollapsibleHeader({
           <View style={styles.titleRow}>
             {left ? <View style={styles.left}>{left}</View> : null}
             <Animated.View style={[styles.titleWrap, titleStyle]}>
-              <AppText variant="h1" color={textColor} numberOfLines={1}>
+              <AppText variant="h1" color={textColor} numberOfLines={1} style={styles.title}>
                 {title}
               </AppText>
+              <DemoTag />
             </Animated.View>
             {right ? <View style={styles.right}>{right}</View> : null}
           </View>
@@ -185,7 +187,13 @@ const styles = StyleSheet.create({
   },
   titleWrap: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
     transformOrigin: 'left center',
+  },
+  title: {
+    flexShrink: 1,
   },
   left: {
     marginLeft: -spacing.md,

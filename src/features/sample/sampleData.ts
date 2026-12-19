@@ -89,9 +89,9 @@ const TASKS: TaskSeed[] = [
   ['Clean up photo backup', -5, null, 'low', 'personal', 'none', true, ''],
 ];
 
-const TODOS: [string, boolean][] = [
+const TODOS: [string, boolean, [number, TimeKey]?][] = [
   ['Buy milk and bread', false],
-  ['Return library book', false],
+  ['Return library book', false, [1, '17:30']],
   ['Water the plants', false],
   ['Reply to Hana’s message', false],
   ['Charge power bank', false],
@@ -138,10 +138,10 @@ const APPOINTMENTS: AppointmentSeed[] = [
   ['Yoga class', 'Studio Lotus', 'other', -2, '07:00', '08:00', 'Mont Kiara', 'none', ''],
 ];
 
-const HABITS: [string, Habit['icon'], number[]][] = [
+const HABITS: [string, Habit['icon'], number[], TimeKey?][] = [
   ['Drink 8 glasses of water', 'water-drop', [0, 1, 2, 3, 4, 5, 6, 7, 8]],
-  ['Morning walk', 'directions-run', [1, 2, 4, 5, 6]],
-  ['Read 20 pages', 'menu-book', [0, 1, 2, 3, 6, 7]],
+  ['Morning walk', 'directions-run', [1, 2, 4, 5, 6], '07:00'],
+  ['Read 20 pages', 'menu-book', [0, 1, 2, 3, 6, 7], '21:30'],
   ['Pray on time', 'mosque', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]],
   ['Practise Japanese', 'language', [3, 5]],
 ];
@@ -192,10 +192,11 @@ export function buildSampleData(now: Date = new Date()): SampleData {
     }),
   );
 
-  const todos = TODOS.map(([title, done], index): Todo => ({
+  const todos = TODOS.map(([title, done, remind], index): Todo => ({
     id: `${SAMPLE_PREFIX}todo-${index}`,
     title,
     done,
+    remindAt: remind ? { date: day(remind[0]), time: remind[1] } : null,
     createdAt: stamp - index * 60_000,
     doneAt: done ? stamp - 1_800_000 : null,
   }));
@@ -220,10 +221,11 @@ export function buildSampleData(now: Date = new Date()): SampleData {
     }),
   );
 
-  const habits = HABITS.map(([name, icon, daysAgo], index): Habit => ({
+  const habits = HABITS.map(([name, icon, daysAgo, reminderTime], index): Habit => ({
     id: `${SAMPLE_PREFIX}habit-${index}`,
     name,
     icon,
+    reminderTime: reminderTime ?? null,
     doneDates: daysAgo.map((offset) => day(-offset)).sort(),
     createdAt: stamp - 30 * 86_400_000,
     updatedAt: stamp,

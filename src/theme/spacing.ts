@@ -40,6 +40,8 @@ export const sizes = {
   logoHalo: 148,
   avatar: 40,
   welcomeWidth: 420,
+  tag: 24,
+  dialogWidth: 360,
 } as const;
 
 export const iconSize = {

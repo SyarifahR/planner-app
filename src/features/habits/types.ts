@@ -1,11 +1,12 @@
 import type { IconName } from '@/components/IconCircle';
-import type { DateKey } from '@/lib/dates';
+import type { DateKey, TimeKey } from '@/lib/dates';
 
 export type Habit = {
   id: string;
   name: string;
   icon: IconName;
   doneDates: DateKey[];
+  reminderTime?: TimeKey | null;
   createdAt: number;
   updatedAt: number;
 };
@@ -13,6 +14,7 @@ export type Habit = {
 export type HabitInput = {
   name: string;
   icon: IconName;
+  reminderTime?: TimeKey | null;
 };
 
 export const HABIT_ICONS: { icon: IconName; label: string }[] = [

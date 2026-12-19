@@ -1,6 +1,14 @@
+import { MaterialIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -16,9 +24,10 @@ import { PrimaryButton } from '@/components/Buttons';
 import { Card } from '@/components/Card';
 import { SakuraBackdrop } from '@/components/SakuraBackdrop';
 import { TextField } from '@/components/TextField';
-import { NAME_MAX_LENGTH } from '@/features/profile/profileLogic';
+import { isValidName, NAME_MAX_LENGTH } from '@/features/profile/profileLogic';
 import { useProfileStore } from '@/store/profileStore';
-import { layout, radius, sizes, spacing, useTheme, withAlpha } from '@/theme';
+import { startDemoMode } from '@/store/sampleData';
+import { iconSize, layout, radius, sizes, spacing, useTheme, withAlpha } from '@/theme';
 
 const LOGO = require('../assets/images/logo.png');
 
@@ -28,6 +37,7 @@ export default function WelcomeScreen() {
   const signIn = useProfileStore((s) => s.signIn);
   const [name, setName] = useState('');
   const [error, setError] = useState<string | undefined>();
+  const [demo, setDemo] = useState(false);
   const reduceMotion = useReducedMotion();
   const float = useSharedValue(0);
 
@@ -45,9 +55,12 @@ export default function WelcomeScreen() {
   }));
 
   const submit = () => {
-    if (!signIn(name)) {
+    if (!isValidName(name)) {
       setError('Please type your name so I know what to call you.');
+      return;
     }
+    if (demo) startDemoMode();
+    signIn(name);
   };
 
   return (
@@ -104,6 +117,31 @@ export default function WelcomeScreen() {
                 onSubmitEditing={submit}
                 error={error}
               />
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: demo }}
+                accessibilityLabel="Start in demo mode"
+                accessibilityHint="Fills the app with example data you can erase later"
+                onPress={() => setDemo((value) => !value)}
+                style={({ pressed }) => [
+                  styles.demo,
+                  { backgroundColor: demo ? colors.primaryLight : colors.surfaceMuted },
+                  pressed && styles.pressed,
+                ]}
+              >
+                <MaterialIcons
+                  name={demo ? 'check-box' : 'check-box-outline-blank'}
+                  size={iconSize.list}
+                  color={colors.primary}
+                />
+                <View style={styles.demoText}>
+                  <AppText variant="label">Start in demo mode</AppText>
+                  <AppText variant="caption" color="textSecondary">
+                    See the app filled with example tasks, habits and money. Turn it off any time to
+                    erase them.
+                  </AppText>
+                </View>
+              </Pressable>
               <PrimaryButton label="Let’s begin" icon="arrow-forward" onPress={submit} />
             </Card>
 
@@ -154,5 +192,21 @@ const styles = StyleSheet.create({
   card: {
     alignSelf: 'stretch',
     gap: spacing.md,
+  },
+  demo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: sizes.rowMin,
+    borderRadius: radius.control,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+  },
+  demoText: {
+    flex: 1,
+    gap: spacing.xxs,
+  },
+  pressed: {
+    opacity: 0.7,
   },
 });

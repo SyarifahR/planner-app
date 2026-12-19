@@ -1,18 +1,32 @@
 import { formatTimeRange } from '@/features/appointments/appointmentLogic';
 import type { Appointment } from '@/features/appointments/types';
+import type { Habit } from '@/features/habits/types';
 import type { Task } from '@/features/tasks/types';
-import { DateKey, formatDateLabel, formatTime, fromDateKey, TimeKey, toDateKey } from '@/lib/dates';
+import type { Todo } from '@/features/todos/types';
+import {
+  addDaysToKey,
+  DateKey,
+  formatDateLabel,
+  formatTime,
+  fromDateKey,
+  TimeKey,
+  toDateKey,
+  todayKey,
+} from '@/lib/dates';
 
 import { REMINDER_MINUTES, ReminderOffset } from './types';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 export const SCHEDULE_LIMIT = 60;
+export const HABIT_DAYS_AHEAD = 7;
+
+export type ReminderKind = 'task' | 'appointment' | 'habit' | 'todo';
 
 export type Reminder = {
   key: string;
   fireKey: string;
-  kind: 'task' | 'appointment';
+  kind: ReminderKind;
   itemId: string;
   title: string;
   body: string;
@@ -96,8 +110,75 @@ export function appointmentReminder(appointment: Appointment): Reminder | null {
   );
 }
 
-export function collectReminders(tasks: Task[], appointments: Appointment[]): Reminder[] {
-  return [...tasks.map(taskReminder), ...appointments.map(appointmentReminder)]
+function endOfDay(date: DateKey): number {
+  const day = fromDateKey(date);
+  day.setHours(23, 59, 59, 999);
+  return day.getTime();
+}
+
+export function habitReminders(
+  habit: Habit,
+  today: DateKey,
+  days: number = HABIT_DAYS_AHEAD,
+): Reminder[] {
+  const time = habit.reminderTime;
+  if (!time) return [];
+  const reminders: Reminder[] = [];
+  for (let offset = 0; offset < days; offset += 1) {
+    const date = addDaysToKey(today, offset);
+    if (habit.doneDates.includes(date)) continue;
+    const eventAt = eventTime(date, time);
+    const reminder = build(
+      {
+        key: `habit:${habit.id}:${date}`,
+        kind: 'habit',
+        itemId: habit.id,
+        title: habit.name,
+        path: '/tasks?view=habits',
+        eventAt,
+        expiresAt: Math.min(eventAt + 3 * HOUR, endOfDay(date)),
+      },
+      'atTime',
+      () => `Daily habit at ${formatTime(time)}. Tap to tick it off.`,
+    );
+    if (reminder) reminders.push(reminder);
+  }
+  return reminders;
+}
+
+export function todoReminder(todo: Todo): Reminder | null {
+  const remindAt = todo.remindAt;
+  if (todo.done || !remindAt) return null;
+  const eventAt = eventTime(remindAt.date, remindAt.time);
+  return build(
+    {
+      key: `todo:${todo.id}`,
+      kind: 'todo',
+      itemId: todo.id,
+      title: todo.title,
+      path: '/todos',
+      eventAt,
+      expiresAt: eventAt + 3 * HOUR,
+    },
+    'atTime',
+    (fireAt) =>
+      `To-do reminder for ${dayPhrase(formatDateLabel(remindAt.date, new Date(fireAt)))} at ${formatTime(remindAt.time)}`,
+  );
+}
+
+export function collectReminders(
+  tasks: Task[],
+  appointments: Appointment[],
+  habits: Habit[] = [],
+  todos: Todo[] = [],
+  today: DateKey = todayKey(),
+): Reminder[] {
+  return [
+    ...tasks.map(taskReminder),
+    ...appointments.map(appointmentReminder),
+    ...habits.flatMap((habit) => habitReminders(habit, today)),
+    ...todos.map(todoReminder),
+  ]
     .filter((reminder): reminder is Reminder => reminder !== null)
     .sort((a, b) => a.fireAt - b.fireAt);
 }
@@ -126,6 +207,9 @@ export function relativeLabel(reminder: Reminder, now: number): string {
   const diff = reminder.eventAt - now;
   const minutes = Math.round(Math.abs(diff) / MINUTE);
   const at = formatTime(toTimeKeyOf(reminder.eventAt));
+  if (reminder.kind === 'habit' && diff <= 0 && Math.abs(diff) >= MINUTE) {
+    return `Daily habit, planned for ${at}`;
+  }
   if (minutes === 0) return `${verb} now`;
   if (diff < 0) return `${past} ${minutes} min ago`;
   if (minutes < 60) return `${verb} in ${minutes} min`;

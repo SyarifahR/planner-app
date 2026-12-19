@@ -4,9 +4,17 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Divider } from '@/components/Divider';
+import type { IconName } from '@/components/IconCircle';
 import { hitSlopFor, iconSize, radius, sizes, spacing, useTheme } from '@/theme';
 
-import { relativeLabel, Reminder } from './reminderLogic';
+import { relativeLabel, Reminder, ReminderKind } from './reminderLogic';
+
+const KIND_ICONS: Record<ReminderKind, IconName> = {
+  task: 'notifications-active',
+  appointment: 'event',
+  habit: 'repeat',
+  todo: 'checklist',
+};
 
 const MAX_SHOWN = 3;
 
@@ -42,7 +50,7 @@ export function ReminderBanner({ reminders, now, onOpen, onDismiss }: ReminderBa
                 style={({ pressed }) => [styles.body, pressed && styles.pressed]}
               >
                 <MaterialIcons
-                  name={reminder.kind === 'appointment' ? 'event' : 'notifications-active'}
+                  name={KIND_ICONS[reminder.kind]}
                   size={iconSize.list}
                   color={colors.primary}
                 />

@@ -1,16 +1,19 @@
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { TextButton } from '@/components/Buttons';
 import { Card } from '@/components/Card';
 import { IconCircle } from '@/components/IconCircle';
+import { DemoOffDialog } from '@/features/demo/DemoOffDialog';
 import { isSampleId } from '@/features/sample/sampleData';
 import { confirmAction } from '@/lib/confirm';
 import { useAppointmentsStore } from '@/store/appointmentsStore';
 import { clearAllData, countLabel, DataCounts } from '@/store/clearData';
 import { useHabitsStore } from '@/store/habitsStore';
 import { useMoneyStore } from '@/store/moneyStore';
-import { loadSampleData, removeSampleData } from '@/store/sampleData';
+import { useProfileStore } from '@/store/profileStore';
+import { startDemoMode } from '@/store/sampleData';
 import { useTasksStore } from '@/store/tasksStore';
 import { useTodosStore } from '@/store/todosStore';
 import { spacing } from '@/theme';
@@ -30,6 +33,8 @@ export function DataSettingsCard() {
     useHabitsStore((s) => s.habits),
     useMoneyStore((s) => s.records),
   ].reduce((sum, list) => sum + list.filter((item) => isSampleId(item.id)).length, 0);
+  const demoMode = useProfileStore((s) => s.demoMode);
+  const [confirmOff, setConfirmOff] = useState(false);
   const summary = countLabel(counts);
   const empty = Object.values(counts).every((count) => count === 0);
 
@@ -56,31 +61,29 @@ export function DataSettingsCard() {
         </View>
       </View>
       <View style={styles.row}>
-        <IconCircle name="auto-awesome" />
+        <IconCircle name="science" />
         <View style={styles.text}>
-          <AppText variant="body">Sample data</AppText>
+          <AppText variant="body">{demoMode ? 'Demo mode is on' : 'Demo mode is off'}</AppText>
           <AppText variant="bodySmall" color="textSecondary">
-            {sampleCount > 0
-              ? `${sampleCount} sample items added. Your own items are kept.`
-              : 'Try every screen with example tasks, appointments, habits and money records.'}
+            {demoMode
+              ? `${sampleCount} example item${sampleCount === 1 ? '' : 's'} in the app. Your own items are kept.`
+              : 'Fill every screen with example tasks, appointments, habits and money records.'}
           </AppText>
         </View>
       </View>
       <View style={styles.actions}>
-        <TextButton
-          label={sampleCount > 0 ? 'Reload sample data' : 'Add sample data'}
-          icon="add-circle-outline"
-          onPress={() => loadSampleData()}
-        />
-        {sampleCount > 0 ? (
+        {demoMode ? (
           <TextButton
-            label="Remove sample"
-            icon="remove-circle-outline"
-            tone="textSecondary"
-            onPress={removeSampleData}
+            label="Turn off demo mode"
+            icon="delete-sweep"
+            tone="error"
+            onPress={() => setConfirmOff(true)}
           />
-        ) : null}
+        ) : (
+          <TextButton label="Turn on demo mode" icon="science" onPress={() => startDemoMode()} />
+        )}
       </View>
+      <DemoOffDialog visible={confirmOff} onClose={() => setConfirmOff(false)} />
       {empty ? null : (
         <TextButton
           label="Clear all data"

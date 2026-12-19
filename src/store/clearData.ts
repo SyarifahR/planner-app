@@ -3,6 +3,7 @@ import { deleteAllReceiptImages } from '@/features/finance/receipts/receiptStora
 import { useAppointmentsStore } from './appointmentsStore';
 import { useHabitsStore } from './habitsStore';
 import { useMoneyStore } from './moneyStore';
+import { useProfileStore } from './profileStore';
 import { useRemindersStore } from './remindersStore';
 import { useTasksStore } from './tasksStore';
 import { useTodosStore } from './todosStore';
@@ -39,5 +40,6 @@ export function clearAllData() {
   useRemindersStore.getState().clearReminderState();
   useWeatherStore.getState().clearWeather();
   useMoneyStore.getState().clearRecords();
+  useProfileStore.getState().setDemoMode(false);
   deleteAllReceiptImages().catch(() => undefined);
 }

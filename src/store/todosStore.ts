@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { cleanTodoTitle, createTodo } from '@/features/todos/todoLogic';
-import type { Todo } from '@/features/todos/types';
+import type { Todo, TodoReminder } from '@/features/todos/types';
 import { insertAt, reorderByIds } from '@/lib/list';
 
 type TodosState = {
@@ -11,6 +11,7 @@ type TodosState = {
   addTodo: (title: string) => Todo | null;
   renameTodo: (id: string, title: string) => void;
   toggleTodo: (id: string) => void;
+  setTodoReminder: (id: string, remindAt: TodoReminder | null) => void;
   deleteTodo: (id: string) => void;
   restoreTodo: (item: Todo, index: number) => void;
   reorderTodos: (orderedIds: string[]) => void;
@@ -43,6 +44,10 @@ export const useTodosStore = create<TodosState>()(
               ? { ...todo, done: !todo.done, doneAt: todo.done ? null : Date.now() }
               : todo,
           ),
+        })),
+      setTodoReminder: (id, remindAt) =>
+        set((state) => ({
+          todos: state.todos.map((todo) => (todo.id === id ? { ...todo, remindAt } : todo)),
         })),
       deleteTodo: (id) => set((state) => ({ todos: state.todos.filter((todo) => todo.id !== id) })),
       restoreTodo: (item, index) =>

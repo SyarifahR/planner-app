@@ -8,11 +8,11 @@ export const STREAK_DAYS = 7;
 export type HabitInputErrors = Partial<Record<'name', string>>;
 
 export function emptyHabitInput(): HabitInput {
-  return { name: '', icon: 'task-alt' };
+  return { name: '', icon: 'task-alt', reminderTime: null };
 }
 
 export function habitToInput(habit: Habit): HabitInput {
-  return { name: habit.name, icon: habit.icon };
+  return { name: habit.name, icon: habit.icon, reminderTime: habit.reminderTime ?? null };
 }
 
 export function normalizeHabitInput(input: HabitInput): HabitInput {
