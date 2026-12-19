@@ -7,6 +7,8 @@ export type PermissionInfo = {
   canAskAgain: boolean;
 };
 
+export type ExactAlarmStatus = 'granted' | 'denied' | 'unsupported';
+
 export type NotificationPlatform = {
   scheduling: 'system' | 'whileOpen' | 'bannerOnly';
   setup: () => Promise<void>;
@@ -15,6 +17,8 @@ export type NotificationPlatform = {
   sync: (upcoming: Reminder[]) => Promise<void>;
   scheduledCount: () => Promise<number | null>;
   sendTest: () => Promise<boolean>;
+  getExactAlarms: () => Promise<ExactAlarmStatus>;
+  requestExactAlarms: () => Promise<ExactAlarmStatus>;
   showNow: (reminder: Reminder, onOpen: (path: string) => void) => boolean;
   subscribeToOpens: (onOpen: (path: string) => void) => () => void;
 };

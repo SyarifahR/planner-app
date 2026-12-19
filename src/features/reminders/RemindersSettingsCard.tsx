@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { AppState, Linking, Platform, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { PrimaryButton, TextButton } from '@/components/Buttons';
@@ -10,7 +10,7 @@ import { useRemindersStore } from '@/store/remindersStore';
 import { spacing } from '@/theme';
 
 import { notificationPlatform } from './notifications';
-import type { PermissionInfo } from './notifications.types';
+import type { ExactAlarmStatus, PermissionInfo } from './notifications.types';
 import { useAllReminders, useNotificationPermission } from './useReminders';
 
 type StatusCopy = {
@@ -96,6 +96,8 @@ export function RemindersSettingsCard() {
   const now = useNow();
   const reminders = useAllReminders(now);
   const syncRequest = useRemindersStore((s) => s.syncRequest);
+  const requestSync = useRemindersStore((s) => s.requestSync);
+  const [exact, setExact] = useState<ExactAlarmStatus>('unsupported');
   const upcoming = reminders.filter((reminder) => reminder.fireAt > now.getTime()).length;
   const copy = describe(scheduling, permission);
   const [scheduled, setScheduled] = useState<number | null>(null);
@@ -120,6 +122,27 @@ export function RemindersSettingsCard() {
       clearTimeout(timer);
     };
   }, [granted, upcoming, syncRequest]);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const check = () => {
+      notificationPlatform
+        .getExactAlarms()
+        .then(setExact)
+        .catch(() => undefined);
+    };
+    check();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') check();
+    });
+    return () => subscription.remove();
+  }, []);
+
+  const allowExact = async () => {
+    const status = await notificationPlatform.requestExactAlarms().catch(() => exact);
+    setExact(status);
+    if (status === 'granted') requestSync();
+  };
 
   const sendTest = async () => {
     setTest('sending');
@@ -172,6 +195,45 @@ export function RemindersSettingsCard() {
           : ''}
         {scheduling === 'system' ? '' : ' Web reminders only show while the app is open.'}
       </AppText>
+      {granted && exact === 'denied' ? (
+        <View style={styles.status}>
+          <IconCircle name="alarm-off" />
+          <View style={styles.text}>
+            <AppText variant="body">Reminders may arrive late</AppText>
+            <AppText variant="bodySmall" color="textSecondary">
+              Allow alarms and reminders for Planner so each reminder comes at its exact time.
+            </AppText>
+            <TextButton
+              label="Allow exact alarms"
+              icon="alarm-on"
+              onPress={() => {
+                allowExact().catch(() => undefined);
+              }}
+              style={styles.testButton}
+            />
+          </View>
+        </View>
+      ) : null}
+      {granted && Platform.OS === 'android' ? (
+        <View style={styles.status}>
+          <IconCircle name="battery-alert" />
+          <View style={styles.text}>
+            <AppText variant="body">Not arriving when Planner is closed?</AppText>
+            <AppText variant="bodySmall" color="textSecondary">
+              Set Planner’s battery use to Unrestricted. On Xiaomi, Oppo and Vivo phones, also turn
+              on Autostart.
+            </AppText>
+            <TextButton
+              label="Open app settings"
+              icon="settings"
+              onPress={() => {
+                Linking.openSettings().catch(() => undefined);
+              }}
+              style={styles.testButton}
+            />
+          </View>
+        </View>
+      ) : null}
       {canTest ? (
         <View style={styles.test}>
           <TextButton

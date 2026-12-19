@@ -80,6 +80,8 @@ jest.mock('expo-notifications', () => ({
   requestPermissionsAsync: jest.fn(() =>
     Promise.resolve({ granted: true, canAskAgain: true, status: 'granted' }),
   ),
+  getExactAlarmPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),
+  requestExactAlarmPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),
   getAllScheduledNotificationsAsync: jest.fn(() => Promise.resolve([])),
   scheduleNotificationAsync: jest.fn((request) => Promise.resolve(request.identifier)),
   cancelScheduledNotificationAsync: jest.fn(() => Promise.resolve()),

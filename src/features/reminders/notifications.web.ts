@@ -48,6 +48,14 @@ export const notificationPlatform: NotificationPlatform = {
     return null;
   },
 
+  async getExactAlarms() {
+    return 'unsupported' as const;
+  },
+
+  async requestExactAlarms() {
+    return 'unsupported' as const;
+  },
+
   async sendTest() {
     if (current().status !== 'granted') return false;
     setTimeout(() => {
