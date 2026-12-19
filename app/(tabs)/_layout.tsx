@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import type { IconName } from '@/components/IconCircle';
+import { useWeatherSync } from '@/features/weather/useWeather';
 import { iconSize, sizes, spacing, useTheme } from '@/theme';
 
 type TabConfig = {
@@ -13,16 +14,17 @@ type TabConfig = {
 };
 
 const TABS: TabConfig[] = [
-  { name: 'index', title: 'Today', icon: 'today' },
   { name: 'calendar', title: 'Calendar', icon: 'calendar-month' },
-  { name: 'habits', title: 'Habits', icon: 'repeat' },
+  { name: 'todos', title: 'To-do', icon: 'checklist' },
+  { name: 'index', title: 'Today', icon: 'space-dashboard' },
+  { name: 'tasks', title: 'Tasks', icon: 'task-alt' },
   { name: 'money', title: 'Money', icon: 'account-balance-wallet' },
-  { name: 'settings', title: 'Settings', icon: 'settings' },
 ];
 
 export default function TabsLayout() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  useWeatherSync();
 
   return (
     <Tabs

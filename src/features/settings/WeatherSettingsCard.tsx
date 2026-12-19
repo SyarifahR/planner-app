@@ -28,7 +28,7 @@ export function WeatherSettingsCard() {
             {location.name}
           </AppText>
           <AppText variant="bodySmall" color="textSecondary">
-            Location for the weather on Today
+            Location for the weather button at the top
           </AppText>
         </View>
         <MaterialIcons name="chevron-right" size={iconSize.list} color={colors.textSecondary} />

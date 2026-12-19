@@ -1,6 +1,7 @@
 import {
   addMonths,
   addWeeks,
+  addYears,
   eachDayOfInterval,
   endOfMonth,
   endOfWeek,
@@ -42,6 +43,31 @@ export function shiftMonth(date: DateKey, amount: number): DateKey {
 
 export function shiftWeek(date: DateKey, amount: number): DateKey {
   return toDateKey(addWeeks(fromDateKey(date), amount));
+}
+
+export function shiftYear(date: DateKey, amount: number): DateKey {
+  return toDateKey(addYears(fromDateKey(date), amount));
+}
+
+export function yearMonths(date: DateKey): DateKey[] {
+  const year = date.slice(0, 4);
+  return Array.from(
+    { length: 12 },
+    (_, index) => `${year}-${String(index + 1).padStart(2, '0')}-01`,
+  );
+}
+
+export function pickMonth(selected: DateKey, monthStart: DateKey): DateKey {
+  if (monthKeyOf(selected) === monthKeyOf(monthStart)) return selected;
+  return monthStart;
+}
+
+export function weekAsDays(date: DateKey): CalendarDay[] {
+  return weekDates(date).map((key) => ({
+    date: key,
+    day: fromDateKey(key).getDate(),
+    inMonth: true,
+  }));
 }
 
 export function monthGrid(date: DateKey): CalendarDay[][] {

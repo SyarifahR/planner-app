@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { DateKey, fromDateKey } from '@/lib/dates';
-import { layout, radius, sizes, spacing, useTheme } from '@/theme';
+import { radius, sizes, spacing, useTheme } from '@/theme';
 
 import type { CalendarDay, DayMarkers } from './calendarLogic';
 
@@ -101,7 +101,7 @@ export const MonthGrid = memo(MonthGridBase);
 
 const styles = StyleSheet.create({
   grid: {
-    paddingHorizontal: layout.screenPadding,
+    paddingHorizontal: spacing.xs,
     paddingVertical: spacing.xs,
   },
   week: {

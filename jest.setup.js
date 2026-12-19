@@ -143,6 +143,11 @@ jest.mock('expo-image', () => {
   return { Image };
 });
 
+jest.mock('expo-blur', () => {
+  const { View } = require('react-native');
+  return { BlurView: View };
+});
+
 jest.mock('react-native-worklets', () => ({
   scheduleOnRN: (fn, ...args) => fn(...args),
 }));

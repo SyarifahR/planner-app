@@ -1,10 +1,9 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { format } from 'date-fns';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
-import { DateKey, fromDateKey } from '@/lib/dates';
-import { hitSlopFor, iconSize, layout, sizes, spacing, useTheme, withAlpha } from '@/theme';
+import { GlassPanel } from '@/components/GlassPanel';
+import { hitSlopFor, iconSize, layout, sizes, spacing, useTheme } from '@/theme';
 
 import { weekdayLabels } from './calendarLogic';
 
@@ -48,35 +47,29 @@ export function PeriodNav({ label, previousLabel, nextLabel, onPrevious, onNext 
   );
 }
 
-type MonthHeaderProps = {
-  selected: DateKey;
-  onPrevious: () => void;
-  onNext: () => void;
+export function WeekdayRow() {
+  return (
+    <View style={styles.weekdays} importantForAccessibility="no-hide-descendants">
+      {WEEKDAYS.map((label, index) => (
+        <AppText key={index} variant="caption" color="textSecondary" style={styles.weekday}>
+          {label}
+        </AppText>
+      ))}
+    </View>
+  );
+}
+
+type PanelHeaderProps = PeriodNavProps & {
+  weekdays?: boolean;
 };
 
-export function MonthHeader({ selected, onPrevious, onNext }: MonthHeaderProps) {
-  const { colors } = useTheme();
+export function PanelHeader({ weekdays = false, ...nav }: PanelHeaderProps) {
   return (
-    <View
-      style={[
-        styles.sticky,
-        { backgroundColor: withAlpha(colors.background, 0.94), borderColor: colors.border },
-      ]}
-    >
-      <PeriodNav
-        label={format(fromDateKey(selected), 'MMMM yyyy')}
-        previousLabel="Previous month"
-        nextLabel="Next month"
-        onPrevious={onPrevious}
-        onNext={onNext}
-      />
-      <View style={styles.weekdays} importantForAccessibility="no-hide-descendants">
-        {WEEKDAYS.map((label, index) => (
-          <AppText key={index} variant="caption" color="textSecondary" style={styles.weekday}>
-            {label}
-          </AppText>
-        ))}
-      </View>
+    <View style={styles.sticky}>
+      <GlassPanel edge="top" style={styles.panel}>
+        <PeriodNav {...nav} />
+        {weekdays ? <WeekdayRow /> : null}
+      </GlassPanel>
     </View>
   );
 }
@@ -84,9 +77,11 @@ export function MonthHeader({ selected, onPrevious, onNext }: MonthHeaderProps) 
 const styles = StyleSheet.create({
   sticky: {
     paddingHorizontal: layout.screenPadding,
+  },
+  panel: {
+    paddingHorizontal: spacing.xs,
     paddingTop: spacing.sm,
     paddingBottom: spacing.xs,
-    borderBottomWidth: 1,
   },
   nav: {
     flexDirection: 'row',
@@ -106,6 +101,7 @@ const styles = StyleSheet.create({
   weekdays: {
     flexDirection: 'row',
     marginTop: spacing.xs,
+    paddingHorizontal: spacing.xs,
   },
   weekday: {
     flex: 1,

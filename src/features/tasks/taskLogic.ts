@@ -85,3 +85,27 @@ export function overdueTasks(tasks: Task[], today: DateKey): Task[] {
 export function completionSummary(tasks: Task[]): { done: number; total: number } {
   return { done: tasks.filter((task) => task.completed).length, total: tasks.length };
 }
+
+export type TaskDateGroup = { date: DateKey; tasks: Task[] };
+
+export type TaskListGroups = {
+  overdue: Task[];
+  today: Task[];
+  upcoming: TaskDateGroup[];
+  done: Task[];
+};
+
+export function taskListGroups(tasks: Task[], today: DateKey): TaskListGroups {
+  const upcoming = new Map<DateKey, Task[]>();
+  sortTasks(tasks.filter((task) => !task.completed && task.date > today)).forEach((task) => {
+    upcoming.set(task.date, [...(upcoming.get(task.date) ?? []), task]);
+  });
+  return {
+    overdue: overdueTasks(tasks, today),
+    today: tasksForDate(tasks, today),
+    upcoming: [...upcoming].map(([date, list]) => ({ date, tasks: list })),
+    done: tasks
+      .filter((task) => task.completed && task.date !== today)
+      .sort((a, b) => (b.completedAt ?? 0) - (a.completedAt ?? 0)),
+  };
+}

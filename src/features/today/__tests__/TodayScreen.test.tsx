@@ -13,14 +13,19 @@ import { renderWithTheme } from '@/test/renderWithTheme';
 import TodayScreen from '@/../app/(tabs)/index';
 
 const mockPush = jest.fn();
+const mockNavigate = jest.fn();
 
 jest.mock('expo-router', () => ({
-  router: { push: (...args: unknown[]) => mockPush(...args) },
+  router: {
+    push: (...args: unknown[]) => mockPush(...args),
+    navigate: (...args: unknown[]) => mockNavigate(...args),
+  },
 }));
 
 describe('Today screen', () => {
   beforeEach(() => {
     mockPush.mockClear();
+    mockNavigate.mockClear();
     useTasksStore.getState().clearTasks();
     useTodosStore.getState().clearTodos();
     useAppointmentsStore.getState().clearAppointments();
@@ -52,13 +57,13 @@ describe('Today screen', () => {
   it('ticks a habit off for today', async () => {
     useHabitsStore.getState().addHabit({ name: 'Stretch', icon: 'self-improvement' });
     await renderWithTheme(<TodayScreen />);
-    expect(screen.getByText('0 of 1 done')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('checkbox', { name: 'Mark Stretch as done today' }));
-    expect(screen.getByText('1 of 1 done')).toBeTruthy();
+    expect(screen.getByText('0 of 1 · Manage')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Stretch' }));
+    expect(screen.getByText('1 of 1 · Manage')).toBeTruthy();
     expect(useHabitsStore.getState().habits[0].doneDates).toEqual([todayKey()]);
   });
 
-  it('shows the next appointment and opens it', async () => {
+  it('shows the next appointment in Up next and opens it', async () => {
     const tomorrow = addDaysToKey(todayKey(), 1);
     const appointment = useAppointmentsStore.getState().addAppointment({
       ...emptyAppointmentInput(tomorrow),
@@ -69,22 +74,25 @@ describe('Today screen', () => {
 
     await renderWithTheme(<TodayScreen />);
     expect(screen.getByText('Site visit')).toBeTruthy();
-    expect(screen.getByText('With Acme · Client')).toBeTruthy();
-    expect(screen.getByText('Tomorrow · 9:00 am – 10:00 am')).toBeTruthy();
+    expect(screen.getByText('With Acme · Bangsar')).toBeTruthy();
+    expect(screen.getByText('Tomorrow')).toBeTruthy();
+    expect(screen.getByText('9:00 am')).toBeTruthy();
 
-    await fireEvent.press(screen.getByRole('button', { name: /^Next: Site visit/ }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Appointment: Site visit/ }));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/appointment/[id]',
       params: { id: appointment.id },
     });
   });
 
-  it('shows an empty state with no upcoming appointments', async () => {
+  it('shows a calm message when nothing is coming up', async () => {
     await renderWithTheme(<TodayScreen />);
-    expect(screen.getByText('No upcoming appointments')).toBeTruthy();
+    expect(
+      screen.getByText('Nothing coming up. Tap + to plan a task or appointment.'),
+    ).toBeTruthy();
   });
 
-  it("shows today's tasks and overdue tasks, and ticks a task off", async () => {
+  it('counts tasks in the tiles, flags overdue ones and ticks a task off', async () => {
     const today = todayKey();
     useTasksStore
       .getState()
@@ -94,29 +102,36 @@ describe('Today screen', () => {
       .addTask({ ...emptyTaskInput(addDaysToKey(today, -2)), title: 'Submit claim' });
 
     await renderWithTheme(<TodayScreen />);
-    expect(screen.getByText('Team standup')).toBeTruthy();
-    expect(screen.getByText('Overdue')).toBeTruthy();
-    expect(screen.getByText('0 of 1 done')).toBeTruthy();
+    expect(screen.getByText('0/1')).toBeTruthy();
+    expect(screen.getByText('1 overdue task')).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Mark Team standup as done' }));
-    expect(screen.getByText('1 of 1 done')).toBeTruthy();
+    expect(screen.getByText('1/1')).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: '1 overdue task. Open tasks' }));
+    expect(mockNavigate).toHaveBeenCalledWith({ pathname: '/tasks', params: { view: 'tasks' } });
   });
 
-  it('opens a task for editing', async () => {
+  it('opens a task from Up next', async () => {
     const task = useTasksStore
       .getState()
       .addTask({ ...emptyTaskInput(todayKey()), title: 'Call bank' });
     await renderWithTheme(<TodayScreen />);
-    await fireEvent.press(screen.getByRole('button', { name: /^Call bank/ }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Task: Call bank/ }));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/task/[id]', params: { id: task.id } });
   });
 
-  it('adds a to-do from the inline field', async () => {
+  it('opens the other tabs from the tiles', async () => {
     await renderWithTheme(<TodayScreen />);
-    const input = screen.getAllByLabelText('New to-do')[0];
-    await fireEvent.changeText(input, 'Buy groceries');
-    await fireEvent(input, 'submitEditing');
-    expect(screen.getByText('Buy groceries')).toBeTruthy();
-    expect(useTodosStore.getState().todos).toHaveLength(1);
+    await fireEvent.press(screen.getByRole('button', { name: 'Spent today: RM 0.00. Open money' }));
+    expect(mockNavigate).toHaveBeenCalledWith('/money');
+    await fireEvent.press(screen.getByRole('button', { name: '0 open to-dos. Open to-do list' }));
+    expect(mockNavigate).toHaveBeenCalledWith('/todos');
+  });
+
+  it('opens settings from the header', async () => {
+    await renderWithTheme(<TodayScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Settings' }));
+    expect(mockPush).toHaveBeenCalledWith('/settings');
   });
 });

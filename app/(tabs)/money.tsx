@@ -10,6 +10,7 @@ import { DayHeader } from '@/features/calendar/DayHeader';
 import { MoneySummaryCard } from '@/features/finance/MoneySummaryCard';
 import { dayGroupLabel, formatRM, groupByDate } from '@/features/finance/moneyLogic';
 import { RecordsCard } from '@/features/finance/RecordsCard';
+import { HeaderActions } from '@/features/shell/HeaderActions';
 import {
   averagePerDay,
   categoryBreakdown,
@@ -110,11 +111,13 @@ export default function MoneyScreen() {
       title="Money"
       subtitle={subtitle}
       headerRight={
-        <HeaderIconButton
-          icon="today"
-          accessibilityLabel="Go to today"
-          onPress={() => setAnchor(today)}
-        />
+        <HeaderActions>
+          <HeaderIconButton
+            icon="today"
+            accessibilityLabel="Go to today"
+            onPress={() => setAnchor(today)}
+          />
+        </HeaderActions>
       }
       fab={{ accessibilityLabel: 'Add money record', actions }}
       listHeader={

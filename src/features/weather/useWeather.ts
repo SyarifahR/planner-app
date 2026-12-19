@@ -22,6 +22,20 @@ export function useWeather() {
     [location, refreshStore],
   );
 
+  const matches = cache?.key === key;
+  return {
+    key,
+    location,
+    weather: matches ? cache.weather : null,
+    fetchedAt: matches ? cache.fetchedAt : null,
+    status,
+    refresh,
+  };
+}
+
+export function useWeatherSync() {
+  const { key, refresh } = useWeather();
+
   useEffect(() => {
     refresh();
     const timer = setInterval(() => refresh(), CHECK_EVERY);
@@ -33,13 +47,4 @@ export function useWeather() {
       subscription.remove();
     };
   }, [key, refresh]);
-
-  const matches = cache?.key === key;
-  return {
-    location,
-    weather: matches ? cache.weather : null,
-    fetchedAt: matches ? cache.fetchedAt : null,
-    status,
-    refresh,
-  };
 }

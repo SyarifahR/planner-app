@@ -1,6 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 
-import SettingsScreen from '@/../app/(tabs)/settings';
+import SettingsScreen from '@/../app/settings';
 import { confirmAction } from '@/lib/confirm';
 import { emptyTaskInput } from '@/features/tasks/taskLogic';
 import { todayKey } from '@/lib/dates';

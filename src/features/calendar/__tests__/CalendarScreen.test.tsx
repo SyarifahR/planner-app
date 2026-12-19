@@ -29,13 +29,11 @@ describe('Calendar screen', () => {
     useTasksStore
       .getState()
       .addTask({ ...emptyTaskInput(today), title: 'Send report', time: '16:00' });
-    useAppointmentsStore
-      .getState()
-      .addAppointment({
-        ...emptyAppointmentInput(today),
-        title: 'Client call',
-        startTime: '09:00',
-      });
+    useAppointmentsStore.getState().addAppointment({
+      ...emptyAppointmentInput(today),
+      title: 'Client call',
+      startTime: '09:00',
+    });
     useAppointmentsStore
       .getState()
       .addAppointment({ ...emptyAppointmentInput(tomorrow), title: 'Dentist', type: 'medical' });
@@ -68,9 +66,20 @@ describe('Calendar screen', () => {
 
   it('switches to the week view', async () => {
     await renderWithTheme(<CalendarScreen />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Show week view' }));
-    expect(screen.getByRole('button', { name: 'Show month view' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Week' }));
     expect(screen.getByRole('button', { name: 'Next week' })).toBeTruthy();
+    expect(screen.getByText('Client call')).toBeTruthy();
+  });
+
+  it('shows the year and opens a month from it', async () => {
+    await renderWithTheme(<CalendarScreen />);
+    await fireEvent.press(screen.getByRole('radio', { name: 'Year' }));
+    expect(screen.getByRole('button', { name: 'Next year' })).toBeTruthy();
+    const thisMonth = format(fromDateKey(today), 'MMMM yyyy');
+    await fireEvent.press(
+      screen.getByRole('button', { name: new RegExp(`^${thisMonth}, this month`) }),
+    );
+    expect(screen.getByRole('button', { name: 'Next month' })).toBeTruthy();
     expect(screen.getByText('Client call')).toBeTruthy();
   });
 });

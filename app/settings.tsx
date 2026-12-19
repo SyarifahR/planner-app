@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
@@ -35,7 +36,12 @@ export default function SettingsScreen() {
   const setDarkPalette = useSettingsStore((s) => s.setDarkPalette);
 
   return (
-    <Screen title="Settings" subtitle={`Showing ${palette.name}`} headerVariant="plain">
+    <Screen
+      title="Settings"
+      subtitle={`Showing ${palette.name}`}
+      headerVariant="plain"
+      onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+    >
       <ProfileSettingsCard />
 
       <Card style={styles.card}>

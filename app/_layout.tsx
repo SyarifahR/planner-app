@@ -108,6 +108,7 @@ function ThemedNavigation() {
           <Stack.Screen name="calculator" />
           <Stack.Screen name="scan" />
           <Stack.Screen name="location" />
+          <Stack.Screen name="settings" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="welcome" />

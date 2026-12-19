@@ -7,11 +7,15 @@ import {
   countInRange,
   formatWeekRange,
   monthGrid,
+  pickMonth,
   shiftMonth,
   shiftWeek,
+  shiftYear,
   summaryLabel,
+  weekAsDays,
   weekDates,
   weekdayLabels,
+  yearMonths,
 } from '../calendarLogic';
 
 let seq = 0;
@@ -153,5 +157,30 @@ describe('summaries', () => {
     expect(summaryLabel({ tasks: 0, appointments: 0 })).toBe('Nothing planned');
     expect(summaryLabel({ tasks: 1, appointments: 0 })).toBe('1 task');
     expect(summaryLabel({ tasks: 3, appointments: 2 })).toBe('2 appointments · 3 tasks');
+  });
+});
+
+describe('year view helpers', () => {
+  it('lists the first day of every month in the year', () => {
+    const months = yearMonths('2026-12-19');
+    expect(months).toHaveLength(12);
+    expect(months[0]).toBe('2026-01-01');
+    expect(months[11]).toBe('2026-12-01');
+  });
+
+  it('moves by whole years and keeps the day', () => {
+    expect(shiftYear('2026-12-19', 1)).toBe('2027-12-19');
+    expect(shiftYear('2028-02-29', 1)).toBe('2029-02-28');
+  });
+
+  it('keeps the selected day when picking its own month', () => {
+    expect(pickMonth('2026-12-19', '2026-12-01')).toBe('2026-12-19');
+    expect(pickMonth('2026-12-19', '2026-03-01')).toBe('2026-03-01');
+  });
+
+  it('builds the week as calendar days', () => {
+    const days = weekAsDays('2026-12-19');
+    expect(days.map((day) => day.day)).toEqual([14, 15, 16, 17, 18, 19, 20]);
+    expect(days.every((day) => day.inMonth)).toBe(true);
   });
 });

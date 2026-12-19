@@ -19,7 +19,7 @@ export default function HabitScreen() {
     if (router.canGoBack()) {
       router.back();
     } else {
-      router.replace('/habits');
+      router.replace({ pathname: '/tasks', params: { view: 'habits' } });
     }
   };
 

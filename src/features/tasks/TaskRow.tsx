@@ -16,6 +16,7 @@ const PRIORITY_COLOR: Record<TaskPriority, ColorToken> = {
 type TaskRowProps = {
   task: Task;
   overdue?: boolean;
+  showDate?: boolean;
   timeColumn?: boolean;
   onToggle: () => void;
   onPress: () => void;
@@ -24,6 +25,7 @@ type TaskRowProps = {
 export function TaskRow({
   task,
   overdue = false,
+  showDate = false,
   timeColumn = false,
   onToggle,
   onPress,
@@ -32,7 +34,7 @@ export function TaskRow({
   const when = task.time ? formatTime(task.time) : 'Any time';
   const meta = timeColumn
     ? `Task · ${CATEGORY_LABELS[task.category]}`
-    : overdue
+    : overdue || showDate
       ? `${formatDateLabel(task.date)} · ${when}`
       : `${when} · ${CATEGORY_LABELS[task.category]}`;
 

@@ -19,7 +19,11 @@ import { TODO_MAX_LENGTH } from './types';
 
 export const TODO_PREVIEW_COUNT = 5;
 
-export function TodoCard() {
+type TodoCardProps = {
+  previewCount?: number;
+};
+
+export function TodoCard({ previewCount = TODO_PREVIEW_COUNT }: TodoCardProps) {
   const { colors, typography } = useTheme();
   const todos = useTodosStore((s) => s.todos);
   const addTodo = useTodosStore((s) => s.addTodo);
@@ -35,7 +39,7 @@ export function TodoCard() {
   const sorted = useMemo(() => sortTodos(todos), [todos]);
   const doneCount = todos.filter((todo) => todo.done).length;
   const openCount = todos.length - doneCount;
-  const visible = expanded ? sorted : sorted.slice(0, TODO_PREVIEW_COUNT);
+  const visible = expanded ? sorted : sorted.slice(0, previewCount);
   const hiddenCount = sorted.length - visible.length;
 
   const submit = () => {

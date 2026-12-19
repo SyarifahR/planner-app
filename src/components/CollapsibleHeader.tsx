@@ -23,6 +23,7 @@ type CollapsibleHeaderProps = {
   subtitle?: string;
   scrollY: SharedValue<number>;
   right?: ReactNode;
+  left?: ReactNode;
   variant?: HeaderVariant;
   floating?: boolean;
 };
@@ -34,6 +35,7 @@ export function CollapsibleHeader({
   subtitle,
   scrollY,
   right,
+  left,
   variant = 'gradient',
   floating = true,
 }: CollapsibleHeaderProps) {
@@ -112,17 +114,20 @@ export function CollapsibleHeader({
         />
       ) : null}
       {isGradient ? (
-        <Image
-          source={SAKURA}
-          contentFit="contain"
-          style={[styles.sakura, { opacity: isDark ? 0.4 : 0.55 }]}
-        />
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.clip]}>
+          <Image
+            source={SAKURA}
+            contentFit="contain"
+            style={[styles.sakura, { opacity: isDark ? 0.4 : 0.55 }]}
+          />
+        </View>
       ) : (
         <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.background }]} />
       )}
       <View style={[styles.inner, { paddingTop: topInset }]}>
         <View style={styles.content}>
           <View style={styles.titleRow}>
+            {left ? <View style={styles.left}>{left}</View> : null}
             <Animated.View style={[styles.titleWrap, titleStyle]}>
               <AppText variant="h1" color={textColor} numberOfLines={1}>
                 {title}
@@ -182,6 +187,10 @@ const styles = StyleSheet.create({
     flex: 1,
     transformOrigin: 'left center',
   },
+  left: {
+    marginLeft: -spacing.md,
+    marginRight: -spacing.xs,
+  },
   right: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -190,6 +199,9 @@ const styles = StyleSheet.create({
   subtitleWrap: {
     overflow: 'hidden',
     marginTop: spacing.xxs,
+  },
+  clip: {
+    overflow: 'hidden',
   },
   sakura: {
     position: 'absolute',

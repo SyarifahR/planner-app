@@ -5,7 +5,7 @@ import { addDaysToKey, fromDateKey, todayKey } from '@/lib/dates';
 import { useHabitsStore } from '@/store/habitsStore';
 import { renderWithTheme } from '@/test/renderWithTheme';
 
-import HabitsScreen from '@/../app/(tabs)/habits';
+import TasksScreen from '@/../app/(tabs)/tasks';
 
 import { HabitForm } from '../HabitForm';
 import { emptyHabitInput } from '../habitLogic';
@@ -13,8 +13,11 @@ import { emptyHabitInput } from '../habitLogic';
 const mockPush = jest.fn();
 
 jest.mock('expo-router', () => ({
-  router: { push: (...args: unknown[]) => mockPush(...args) },
+  router: { push: (...args: unknown[]) => mockPush(...args), setParams: jest.fn() },
+  useLocalSearchParams: () => ({ view: 'habits' }),
 }));
+
+const HabitsScreen = TasksScreen;
 
 const dayName = (date: string) => format(fromDateKey(date), 'EEEE d MMMM');
 
@@ -38,13 +41,13 @@ describe('Habits screen', () => {
 
     await renderWithTheme(<HabitsScreen />);
     expect(screen.getByText('1-day streak')).toBeTruthy();
-    expect(screen.getByText('0 of 1 done today')).toBeTruthy();
+    expect(screen.getByText('0 of 1 habits done today')).toBeTruthy();
 
     await fireEvent.press(
       screen.getByRole('checkbox', { name: `Read on ${dayName(today)}, today` }),
     );
     expect(screen.getByText('2-day streak')).toBeTruthy();
-    expect(screen.getByText('All 1 done today')).toBeTruthy();
+    expect(screen.getByText('All 1 habits done today')).toBeTruthy();
     expect(useHabitsStore.getState().habits[0].doneDates).toEqual([yesterday, today]);
   });
 
