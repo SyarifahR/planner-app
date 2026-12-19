@@ -1,0 +1,67 @@
+import { MaterialIcons } from '@expo/vector-icons';
+import { Tabs } from 'expo-router/js-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { AppText } from '@/components/AppText';
+import type { IconName } from '@/components/IconCircle';
+import { iconSize, sizes, spacing, useTheme } from '@/theme';
+
+type TabConfig = {
+  name: string;
+  title: string;
+  icon: IconName;
+};
+
+const TABS: TabConfig[] = [
+  { name: 'index', title: 'Today', icon: 'today' },
+  { name: 'calendar', title: 'Calendar', icon: 'calendar-month' },
+  { name: 'habits', title: 'Habits', icon: 'repeat' },
+  { name: 'settings', title: 'Settings', icon: 'settings' },
+];
+
+export default function TabsLayout() {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+
+  return (
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textSecondary,
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+          borderTopWidth: 1,
+          height: sizes.tabBar + insets.bottom,
+          paddingTop: spacing.sm,
+          paddingBottom: insets.bottom + spacing.xs,
+        },
+        sceneStyle: { backgroundColor: colors.background },
+      }}
+    >
+      {TABS.map((tab) => (
+        <Tabs.Screen
+          key={tab.name}
+          name={tab.name}
+          options={{
+            title: tab.title,
+            tabBarAccessibilityLabel: tab.title,
+            tabBarIcon: ({ focused }) => (
+              <MaterialIcons
+                name={tab.icon}
+                size={iconSize.list}
+                color={focused ? colors.primary : colors.textSecondary}
+              />
+            ),
+            tabBarLabel: ({ focused }) => (
+              <AppText variant="caption" color={focused ? 'primary' : 'textSecondary'}>
+                {tab.title}
+              </AppText>
+            ),
+          }}
+        />
+      ))}
+    </Tabs>
+  );
+}

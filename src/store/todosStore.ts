@@ -1,0 +1,55 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+
+import { cleanTodoTitle, createTodo } from '@/features/todos/todoLogic';
+import type { Todo } from '@/features/todos/types';
+
+type TodosState = {
+  todos: Todo[];
+  addTodo: (title: string) => Todo | null;
+  renameTodo: (id: string, title: string) => void;
+  toggleTodo: (id: string) => void;
+  deleteTodo: (id: string) => void;
+  clearCompleted: () => void;
+  clearTodos: () => void;
+};
+
+export const useTodosStore = create<TodosState>()(
+  persist(
+    (set) => ({
+      todos: [],
+      addTodo: (title) => {
+        const todo = createTodo(title);
+        if (todo) {
+          set((state) => ({ todos: [todo, ...state.todos] }));
+        }
+        return todo;
+      },
+      renameTodo: (id, title) => {
+        const clean = cleanTodoTitle(title);
+        if (!clean) return;
+        set((state) => ({
+          todos: state.todos.map((todo) => (todo.id === id ? { ...todo, title: clean } : todo)),
+        }));
+      },
+      toggleTodo: (id) =>
+        set((state) => ({
+          todos: state.todos.map((todo) =>
+            todo.id === id
+              ? { ...todo, done: !todo.done, doneAt: todo.done ? null : Date.now() }
+              : todo,
+          ),
+        })),
+      deleteTodo: (id) => set((state) => ({ todos: state.todos.filter((todo) => todo.id !== id) })),
+      clearCompleted: () => set((state) => ({ todos: state.todos.filter((todo) => !todo.done) })),
+      clearTodos: () => set({ todos: [] }),
+    }),
+    {
+      name: 'planner-todos',
+      version: 1,
+      storage: createJSONStorage(() => AsyncStorage),
+      partialize: ({ todos }) => ({ todos }),
+    },
+  ),
+);
