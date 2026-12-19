@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef } from 'react';
+import { AppState } from 'react-native';
 
 import { useNow } from '@/lib/useNow';
 import { useRemindersStore } from '@/store/remindersStore';
@@ -20,14 +21,23 @@ export function ReminderManager() {
   const notified = useRemindersStore((s) => s.notified);
   const markNotified = useRemindersStore((s) => s.markNotified);
   const prune = useRemindersStore((s) => s.prune);
+  const syncRequest = useRemindersStore((s) => s.syncRequest);
+  const requestSync = useRemindersStore((s) => s.requestSync);
   const askedRef = useRef(false);
   const upcomingRef = useRef<Reminder[]>([]);
 
   useEffect(() => {
     prune(Date.now());
     notificationPlatform.setup().catch(() => undefined);
-    return notificationPlatform.subscribeToOpens(openPath);
-  }, [prune]);
+    const unsubscribe = notificationPlatform.subscribeToOpens(openPath);
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'active') requestSync();
+    });
+    return () => {
+      unsubscribe();
+      appState.remove();
+    };
+  }, [prune, requestSync]);
 
   const upcoming = useMemo(() => remindersToSchedule(reminders, now.getTime()), [reminders, now]);
   const signature = upcoming
@@ -59,7 +69,7 @@ export function ReminderManager() {
     return () => {
       cancelled = true;
     };
-  }, [signature]);
+  }, [signature, syncRequest]);
 
   useEffect(() => {
     if (notificationPlatform.scheduling !== 'whileOpen') return;

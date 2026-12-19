@@ -1,6 +1,8 @@
 import * as Notifications from 'expo-notifications';
 
-import { notificationPlatform } from '../notifications';
+import { Platform } from 'react-native';
+
+import { notificationPlatform, resetNotificationSetupForTests } from '../notifications';
 import type { Reminder } from '../reminderLogic';
 
 const mocked = Notifications as jest.Mocked<typeof Notifications>;
@@ -60,5 +62,41 @@ describe('native notification sync', () => {
       status: 'denied',
       canAskAgain: false,
     });
+  });
+});
+
+describe('native notification setup', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    resetNotificationSetupForTests();
+  });
+
+  it('creates the Android channel before asking for permission', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    await notificationPlatform.requestPermission();
+    const channelAt = mocked.setNotificationChannelAsync.mock.invocationCallOrder[0];
+    const askAt = mocked.requestPermissionsAsync.mock.invocationCallOrder[0];
+    expect(channelAt).toBeLessThan(askAt);
+    await notificationPlatform.getPermission();
+    expect(mocked.setNotificationChannelAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends a test notification a few seconds later', async () => {
+    await expect(notificationPlatform.sendTest()).resolves.toBe(true);
+    expect(mocked.scheduleNotificationAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        identifier: 'planner-test',
+        trigger: { type: 'timeInterval', seconds: 5, channelId: 'reminders' },
+      }),
+    );
+  });
+
+  it('counts only Planner reminders as scheduled', async () => {
+    mocked.getAllScheduledNotificationsAsync.mockResolvedValueOnce([
+      { identifier: 'planner:task:a@100' },
+      { identifier: 'planner-test' },
+      { identifier: 'other' },
+    ] as unknown as Notifications.NotificationRequest[]);
+    await expect(notificationPlatform.scheduledCount()).resolves.toBe(1);
   });
 });

@@ -27,6 +27,7 @@ export type DayMarkers = {
   appointments: number;
   tasks: number;
   openTasks: number;
+  records?: number;
 };
 
 export type AgendaItem =

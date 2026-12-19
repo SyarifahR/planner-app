@@ -1,5 +1,6 @@
 import { format } from 'date-fns';
 
+import type { DayMarkers } from '@/features/calendar/calendarLogic';
 import { DateKey, fromDateKey, isDateKey } from '@/lib/dates';
 
 import { isIncomeCategory, MoneyCategory, MoneyKind, MoneyRecord, MoneyRecordInput } from './types';
@@ -153,4 +154,13 @@ export function dayGroupLabel(group: RecordGroup): string {
 
 export function shortDate(date: DateKey): string {
   return format(fromDateKey(date), 'd MMM yyyy');
+}
+
+export function recordDayMarkers(records: MoneyRecord[]): Map<DateKey, DayMarkers> {
+  const markers = new Map<DateKey, DayMarkers>();
+  records.forEach((record) => {
+    const marker = markers.get(record.date) ?? { appointments: 0, tasks: 0, openTasks: 0 };
+    markers.set(record.date, { ...marker, records: (marker.records ?? 0) + 1 });
+  });
+  return markers;
 }

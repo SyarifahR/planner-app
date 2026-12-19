@@ -6,9 +6,15 @@ import { EmptyState } from '@/components/EmptyState';
 import type { FabAction } from '@/components/Fab';
 import { HeaderIconButton } from '@/components/HeaderIconButton';
 import { SectionListScreen } from '@/components/SectionListScreen';
+import { DatePickerPopup } from '@/features/calendar/DatePickerPopup';
 import { DayHeader } from '@/features/calendar/DayHeader';
 import { MoneySummaryCard } from '@/features/finance/MoneySummaryCard';
-import { dayGroupLabel, formatRM, groupByDate } from '@/features/finance/moneyLogic';
+import {
+  dayGroupLabel,
+  formatRM,
+  groupByDate,
+  recordDayMarkers,
+} from '@/features/finance/moneyLogic';
 import { RecordsCard } from '@/features/finance/RecordsCard';
 import { HeaderActions } from '@/features/shell/HeaderActions';
 import {
@@ -41,6 +47,8 @@ export default function MoneyScreen() {
   const today = todayKey(now);
   const [period, setPeriod] = useState<Period>('month');
   const [anchor, setAnchor] = useState<DateKey>(today);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const markers = useMemo(() => recordDayMarkers(records), [records]);
 
   const inPeriod = useMemo(
     () => recordsInPeriod(records, anchor, period),
@@ -113,9 +121,9 @@ export default function MoneyScreen() {
       headerRight={
         <HeaderActions>
           <HeaderIconButton
-            icon="today"
-            accessibilityLabel="Go to today"
-            onPress={() => setAnchor(today)}
+            icon="calendar-month"
+            accessibilityLabel="Pick a date"
+            onPress={() => setPickerOpen(true)}
           />
         </HeaderActions>
       }
@@ -145,6 +153,19 @@ export default function MoneyScreen() {
               message="Use the arrows to look at another period."
             />
           ) : null}
+          <DatePickerPopup
+            visible={pickerOpen}
+            title="Show money for a day"
+            hint="Dots mark days with records."
+            value={anchor}
+            today={today}
+            markers={markers}
+            onPick={(date) => {
+              setAnchor(date);
+              setPeriod('day');
+            }}
+            onClose={() => setPickerOpen(false)}
+          />
         </View>
       }
       sections={sections}

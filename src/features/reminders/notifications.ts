@@ -6,6 +6,8 @@ import type { NotificationPlatform, PermissionInfo } from './notifications.types
 
 const CHANNEL_ID = 'reminders';
 const ID_PREFIX = 'planner:';
+const TEST_ID = 'planner-test';
+export const TEST_DELAY_SECONDS = 5;
 
 function toInfo(response: Notifications.NotificationPermissionsStatus): PermissionInfo {
   const granted = response.granted || response.ios?.status === IosAuthorizationStatus.PROVISIONAL;
@@ -16,77 +18,126 @@ function toInfo(response: Notifications.NotificationPermissionsStatus): Permissi
   };
 }
 
-let setupDone = false;
+let setupPromise: Promise<void> | null = null;
+
+function ensureSetup(): Promise<void> {
+  if (!setupPromise) {
+    setupPromise = (async () => {
+      Notifications.setNotificationHandler({
+        handleNotification: async () => ({
+          shouldShowBanner: true,
+          shouldShowList: true,
+          shouldPlaySound: true,
+          shouldSetBadge: false,
+        }),
+      });
+      if (Platform.OS === 'android') {
+        await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
+          name: 'Reminders',
+          importance: AndroidImportance.HIGH,
+          vibrationPattern: [0, 200, 120, 200],
+        });
+      }
+    })();
+    setupPromise.catch(() => {
+      setupPromise = null;
+    });
+  }
+  return setupPromise;
+}
+
+async function readyThen<T>(run: () => Promise<T>): Promise<T> {
+  await ensureSetup().catch(() => undefined);
+  return run();
+}
+
+export function resetNotificationSetupForTests() {
+  setupPromise = null;
+}
 
 export const notificationPlatform: NotificationPlatform = {
   scheduling: 'system',
 
-  async setup() {
-    if (setupDone) return;
-    setupDone = true;
-    Notifications.setNotificationHandler({
-      handleNotification: async () => ({
-        shouldShowBanner: true,
-        shouldShowList: true,
-        shouldPlaySound: true,
-        shouldSetBadge: false,
-      }),
-    });
-    if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-        name: 'Reminders',
-        importance: AndroidImportance.HIGH,
-        vibrationPattern: [0, 200, 120, 200],
-      });
-    }
+  setup() {
+    return ensureSetup();
   },
 
-  async getPermission() {
-    return toInfo(await Notifications.getPermissionsAsync());
+  getPermission() {
+    return readyThen(async () => toInfo(await Notifications.getPermissionsAsync()));
   },
 
-  async requestPermission() {
-    return toInfo(
-      await Notifications.requestPermissionsAsync({
-        ios: { allowAlert: true, allowSound: true, allowBadge: false },
-      }),
-    );
-  },
-
-  async sync(upcoming) {
-    const scheduled = await Notifications.getAllScheduledNotificationsAsync();
-    const wanted = new Map(upcoming.map((reminder) => [ID_PREFIX + reminder.fireKey, reminder]));
-    const existing = new Set<string>();
-
-    await Promise.all(
-      scheduled
-        .filter((request) => request.identifier.startsWith(ID_PREFIX))
-        .map((request) => {
-          if (wanted.has(request.identifier)) {
-            existing.add(request.identifier);
-            return null;
-          }
-          return Notifications.cancelScheduledNotificationAsync(request.identifier);
+  requestPermission() {
+    return readyThen(async () =>
+      toInfo(
+        await Notifications.requestPermissionsAsync({
+          ios: { allowAlert: true, allowSound: true, allowBadge: false },
         }),
+      ),
     );
+  },
 
-    for (const [identifier, reminder] of wanted) {
-      if (existing.has(identifier)) continue;
+  sync(upcoming) {
+    return readyThen(async () => {
+      const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+      const wanted = new Map(upcoming.map((reminder) => [ID_PREFIX + reminder.fireKey, reminder]));
+      const existing = new Set<string>();
+
+      await Promise.all(
+        scheduled
+          .filter((request) => request.identifier.startsWith(ID_PREFIX))
+          .map((request) => {
+            if (wanted.has(request.identifier)) {
+              existing.add(request.identifier);
+              return null;
+            }
+            return Notifications.cancelScheduledNotificationAsync(request.identifier);
+          }),
+      );
+
+      for (const [identifier, reminder] of wanted) {
+        if (existing.has(identifier)) continue;
+        await Notifications.scheduleNotificationAsync({
+          identifier,
+          content: {
+            title: reminder.title,
+            body: reminder.body,
+            data: { path: reminder.path },
+            sound: true,
+          },
+          trigger: {
+            type: Notifications.SchedulableTriggerInputTypes.DATE,
+            date: reminder.fireAt,
+            channelId: CHANNEL_ID,
+          },
+        });
+      }
+    });
+  },
+
+  scheduledCount() {
+    return readyThen(async () => {
+      const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+      return scheduled.filter((request) => request.identifier.startsWith(ID_PREFIX)).length;
+    });
+  },
+
+  sendTest() {
+    return readyThen(async () => {
       await Notifications.scheduleNotificationAsync({
-        identifier,
+        identifier: TEST_ID,
         content: {
-          title: reminder.title,
-          body: reminder.body,
-          data: { path: reminder.path },
+          title: 'Planner test',
+          body: 'Notifications are working on this phone.',
           sound: true,
         },
         trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.DATE,
-          date: reminder.fireAt,
+          type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+          seconds: TEST_DELAY_SECONDS,
           channelId: CHANNEL_ID,
         },
       });
-    }
+      return true;
+    });
   },
 
   showNow() {

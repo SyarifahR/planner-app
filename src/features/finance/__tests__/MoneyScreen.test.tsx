@@ -75,6 +75,27 @@ describe('Money screen', () => {
     expect(screen.getByText(format(fromDateKey(lastMonth), 'MMMM yyyy'))).toBeTruthy();
     expect(screen.getByRole('button', { name: /^Expense: Shopping, RM 99.00/ })).toBeTruthy();
   });
+
+  it('opens a calendar popup and shows the picked day', async () => {
+    add({ amount: '12.50', merchant: 'Tealive' });
+    add({ amount: '99', category: 'shopping', date: lastMonth });
+
+    await renderWithTheme(<MoneyScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Pick a date' }));
+    expect(screen.getByText('Show money for a day')).toBeTruthy();
+
+    const previous = screen.getAllByRole('button', { name: 'Previous month' });
+    await fireEvent.press(previous[previous.length - 1]);
+    const dayLabel = format(fromDateKey(lastMonth), 'EEEE, d MMMM yyyy');
+    await fireEvent.press(screen.getByRole('button', { name: `${dayLabel}, 1 money record` }));
+
+    expect(screen.queryByText('Show money for a day')).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Day' }).props.accessibilityState).toMatchObject({
+      checked: true,
+    });
+    expect(screen.getByRole('button', { name: /^Expense: Shopping, RM 99.00/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Expense: Tealive/ })).toBeNull();
+  });
 });
 
 describe('Record form', () => {

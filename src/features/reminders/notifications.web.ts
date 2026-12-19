@@ -44,6 +44,23 @@ export const notificationPlatform: NotificationPlatform = {
 
   async sync() {},
 
+  async scheduledCount() {
+    return null;
+  },
+
+  async sendTest() {
+    if (current().status !== 'granted') return false;
+    setTimeout(() => {
+      try {
+        new window.Notification('Planner test', {
+          body: 'Browser notifications are working.',
+          tag: 'planner-test',
+        });
+      } catch {}
+    }, 5000);
+    return true;
+  },
+
   showNow(reminder, onOpen) {
     if (current().status !== 'granted') return false;
     try {

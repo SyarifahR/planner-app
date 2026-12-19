@@ -1,12 +1,15 @@
+import { useEffect, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
-import { PrimaryButton } from '@/components/Buttons';
+import { PrimaryButton, TextButton } from '@/components/Buttons';
 import { Card } from '@/components/Card';
 import { IconCircle, IconName } from '@/components/IconCircle';
 import { useNow } from '@/lib/useNow';
+import { useRemindersStore } from '@/store/remindersStore';
 import { spacing } from '@/theme';
 
+import { notificationPlatform } from './notifications';
 import type { PermissionInfo } from './notifications.types';
 import { useAllReminders, useNotificationPermission } from './useReminders';
 
@@ -80,12 +83,58 @@ function describe(
   };
 }
 
+type TestState = 'idle' | 'sending' | 'sent' | 'blocked' | 'failed';
+
+const TEST_MESSAGES: Record<Exclude<TestState, 'idle' | 'sending'>, string> = {
+  sent: 'Test sent. It should pop up in about 5 seconds, even if you leave the app.',
+  blocked: 'Notifications are not allowed yet, so the test could not be sent.',
+  failed: 'The test could not be sent. Try again after restarting the app.',
+};
+
 export function RemindersSettingsCard() {
   const { permission, request, scheduling } = useNotificationPermission();
   const now = useNow();
   const reminders = useAllReminders(now);
+  const syncRequest = useRemindersStore((s) => s.syncRequest);
   const upcoming = reminders.filter((reminder) => reminder.fireAt > now.getTime()).length;
   const copy = describe(scheduling, permission);
+  const [scheduled, setScheduled] = useState<number | null>(null);
+  const [test, setTest] = useState<TestState>('idle');
+  const granted = permission?.status === 'granted';
+  const canTest =
+    scheduling !== 'bannerOnly' && permission !== null && permission.status !== 'unsupported';
+
+  useEffect(() => {
+    if (!granted) return;
+    let active = true;
+    const timer = setTimeout(() => {
+      notificationPlatform
+        .scheduledCount()
+        .then((count) => {
+          if (active) setScheduled(count);
+        })
+        .catch(() => undefined);
+    }, 500);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [granted, upcoming, syncRequest]);
+
+  const sendTest = async () => {
+    setTest('sending');
+    try {
+      let info = permission;
+      if (info?.status !== 'granted' && info?.canAskAgain) info = await request();
+      if (info?.status !== 'granted') {
+        setTest('blocked');
+        return;
+      }
+      setTest((await notificationPlatform.sendTest()) ? 'sent' : 'blocked');
+    } catch {
+      setTest('failed');
+    }
+  };
 
   return (
     <Card style={styles.card}>
@@ -118,8 +167,32 @@ export function RemindersSettingsCard() {
         {upcoming === 0
           ? 'No reminders set. Add one to a task, appointment, habit or to-do.'
           : `${upcoming} upcoming reminder${upcoming === 1 ? '' : 's'} set.`}
+        {granted && scheduled !== null && upcoming > 0
+          ? ` ${scheduled} scheduled on this phone.`
+          : ''}
         {scheduling === 'system' ? '' : ' Web reminders only show while the app is open.'}
       </AppText>
+      {canTest ? (
+        <View style={styles.test}>
+          <TextButton
+            label={test === 'sending' ? 'Sending…' : 'Send a test notification'}
+            icon="notifications"
+            onPress={() => {
+              if (test !== 'sending') sendTest();
+            }}
+            style={styles.testButton}
+          />
+          {test === 'idle' || test === 'sending' ? null : (
+            <AppText
+              variant="caption"
+              color={test === 'sent' ? 'success' : 'error'}
+              accessibilityLiveRegion="polite"
+            >
+              {TEST_MESSAGES[test]}
+            </AppText>
+          )}
+        </View>
+      ) : null}
     </Card>
   );
 }
@@ -136,5 +209,13 @@ const styles = StyleSheet.create({
   text: {
     flex: 1,
     gap: spacing.xxs,
+  },
+  test: {
+    gap: spacing.xxs,
+  },
+  testButton: {
+    alignSelf: 'flex-start',
+    marginHorizontal: -spacing.lg,
+    marginVertical: -spacing.sm,
   },
 });

@@ -46,6 +46,7 @@ export function useNotificationPermission() {
   const request = useCallback(async () => {
     const result = await notificationPlatform.requestPermission();
     setPermission(result);
+    if (result.status === 'granted') useRemindersStore.getState().requestSync();
     return result;
   }, []);
 

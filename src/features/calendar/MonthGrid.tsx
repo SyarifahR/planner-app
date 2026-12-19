@@ -26,6 +26,9 @@ function describe(day: CalendarDay, marker: DayMarkers | undefined, today: DateK
     parts.push(`${marker.appointments} appointment${marker.appointments === 1 ? '' : 's'}`);
   }
   if (marker?.tasks) parts.push(`${marker.tasks} task${marker.tasks === 1 ? '' : 's'}`);
+  if (marker?.records) {
+    parts.push(`${marker.records} money record${marker.records === 1 ? '' : 's'}`);
+  }
   return parts.join(', ');
 }
 
@@ -86,6 +89,9 @@ function MonthGridBase({ weeks, selected, today, markers, onSelect }: MonthGridP
                           : { borderColor: colors.primary, borderWidth: 1 },
                       ]}
                     />
+                  ) : null}
+                  {marker?.records ? (
+                    <View style={[styles.dot, { backgroundColor: colors.accent }]} />
                   ) : null}
                 </View>
               </Pressable>

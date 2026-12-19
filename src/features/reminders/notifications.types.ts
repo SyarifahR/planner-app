@@ -13,6 +13,8 @@ export type NotificationPlatform = {
   getPermission: () => Promise<PermissionInfo>;
   requestPermission: () => Promise<PermissionInfo>;
   sync: (upcoming: Reminder[]) => Promise<void>;
+  scheduledCount: () => Promise<number | null>;
+  sendTest: () => Promise<boolean>;
   showNow: (reminder: Reminder, onOpen: (path: string) => void) => boolean;
   subscribeToOpens: (onOpen: (path: string) => void) => () => void;
 };

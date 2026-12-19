@@ -1,4 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react-native';
+import * as Notifications from 'expo-notifications';
 
 import SettingsScreen from '@/../app/settings';
 import { confirmAction } from '@/lib/confirm';
@@ -41,6 +42,16 @@ describe('Settings screen', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Proceed to turn off' }));
     expect(useProfileStore.getState().demoMode).toBe(false);
     expect(countSampleItems()).toBe(0);
+  });
+
+  it('asks for permission and sends a test notification', async () => {
+    await renderWithTheme(<SettingsScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Send a test notification' }));
+    expect(Notifications.requestPermissionsAsync).toHaveBeenCalled();
+    expect(await screen.findByText(/Test sent. It should pop up in about 5 seconds/)).toBeTruthy();
+    expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith(
+      expect.objectContaining({ identifier: 'planner-test' }),
+    );
   });
 
   it('shows the weather location and opens the search', async () => {

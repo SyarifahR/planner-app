@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { GlassPanel } from '@/components/GlassPanel';
-import { HeaderIconButton } from '@/components/HeaderIconButton';
+import { TextButton } from '@/components/Buttons';
 import { SectionListScreen } from '@/components/SectionListScreen';
 import { SegmentedControl, SegmentOption } from '@/components/SegmentedControl';
 import { AgendaCard } from '@/features/calendar/AgendaCard';
@@ -153,15 +153,7 @@ export default function CalendarScreen() {
     <SectionListScreen<CalendarRow, CalendarSection>
       title="Calendar"
       subtitle={subtitle}
-      headerRight={
-        <HeaderActions>
-          <HeaderIconButton
-            icon="today"
-            accessibilityLabel="Go to today"
-            onPress={() => setSelected(today)}
-          />
-        </HeaderActions>
-      }
+      headerRight={<HeaderActions />}
       fab={{
         accessibilityLabel: `Add on ${selectedLabel}`,
         actions: [
@@ -186,12 +178,23 @@ export default function CalendarScreen() {
       }}
       listHeader={
         <View style={styles.listHeader}>
-          <SegmentedControl
-            accessibilityLabel="Calendar view"
-            options={MODE_OPTIONS}
-            value={mode}
-            onChange={setMode}
-          />
+          <View style={styles.modeRow}>
+            <View style={styles.modes}>
+              <SegmentedControl
+                accessibilityLabel="Calendar view"
+                options={MODE_OPTIONS}
+                value={mode}
+                onChange={setMode}
+              />
+            </View>
+            <TextButton
+              label="Today"
+              icon="today"
+              accessibilityLabel="Go to today"
+              onPress={() => setSelected(today)}
+              style={styles.today}
+            />
+          </View>
           {mode === 'week' ? (
             <GlassPanel style={styles.weekPanel}>
               <PeriodNav
@@ -288,6 +291,17 @@ const styles = StyleSheet.create({
     paddingTop: layout.screenPadding,
     paddingBottom: spacing.md,
     gap: spacing.md,
+  },
+  modeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  modes: {
+    flex: 1,
+  },
+  today: {
+    paddingHorizontal: spacing.sm,
   },
   weekPanel: {
     paddingHorizontal: spacing.xs,
