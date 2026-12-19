@@ -1,0 +1,9 @@
+CLAUDE.md
+AGENTS.md
+.claude
+dist
+.expo
+node_modules
+docs
+.env*
+.vercel
