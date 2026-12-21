@@ -4,7 +4,7 @@ A personal daily planner for work, appointments, tasks, to-dos, habits and money
 
 Built with React Native and Expo for Android, the web (including iPhone Safari) and iOS from one TypeScript codebase.
 
-**[Try the live demo](https://planner.norsyarifah.my)** · **[Download the Android APK](../../releases/latest)**
+**[Try the live demo](https://planner.norsyarifah.my)** · Android app available on request
 
 Tick **Start in demo mode** on the first screen to see the app filled with example data. Turn it off any time to erase it.
 
