@@ -22,6 +22,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/AppText';
 import { PrimaryButton } from '@/components/Buttons';
 import { Card } from '@/components/Card';
+import { Copyright } from '@/components/Copyright';
 import { SakuraBackdrop } from '@/components/SakuraBackdrop';
 import { TextField } from '@/components/TextField';
 import { isValidName, NAME_MAX_LENGTH } from '@/features/profile/profileLogic';
@@ -148,6 +149,7 @@ export default function WelcomeScreen() {
             <AppText variant="caption" color="textSecondary" style={styles.center}>
               No account or password needed.
             </AppText>
+            <Copyright />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

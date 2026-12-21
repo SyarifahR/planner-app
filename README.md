@@ -58,7 +58,7 @@ Tick **Start in demo mode** on the first screen to see the app filled with examp
 | Receipt reading | Tesseract.js, run in the browser on the web and in a hidden WebView on phones; expo-image-picker and expo-image-manipulator for photos |
 | Weather | Open-Meteo forecast API (free, no key) |
 | Design | Own design system: palette tokens, Noto Serif and Noto Serif Display fonts, Material Icons, no UI kit |
-| Testing | Jest with jest-expo and React Native Testing Library (227 tests) |
+| Testing | Jest with jest-expo and React Native Testing Library (229 tests) |
 | Quality | ESLint (Expo config) and `tsc --noEmit`, both with no errors |
 | Platforms | Android (APK built with EAS Build), Web (deployed on Vercel), iOS (supported in code) |
 
@@ -136,6 +136,8 @@ docs/screenshots/ README screenshots
 
 Built by **Syarifah Radzi**, Web & Mobile App Developer. See also [Work Style Quizzes](https://disc.norsyarifah.my), a Flutter app.
 
-## Licence
+## Copyright
 
-[MIT](LICENSE) © 2026 Syarifah Radzi
+© 2026 Syarifah Radzi. All rights reserved.
+
+The code is public so you can read it, and run it on your own computer to try it, as part of my portfolio. Please ask before using it for anything else. See [LICENSE](LICENSE).

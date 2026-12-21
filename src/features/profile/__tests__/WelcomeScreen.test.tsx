@@ -28,6 +28,13 @@ describe('Welcome screen', () => {
   });
 });
 
+describe('Copyright', () => {
+  it('shows on the Welcome screen', async () => {
+    await renderWithTheme(<WelcomeScreen />);
+    expect(screen.getByText('© 2026 Syarifah Radzi. All rights reserved.')).toBeTruthy();
+  });
+});
+
 describe('Profile settings', () => {
   beforeEach(() => {
     useProfileStore.setState({ name: 'Aisyah' });

@@ -1,6 +1,8 @@
 {
   "name": "planner-app",
   "version": "1.1.0",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Syarifah Radzi",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/noto-serif": "^0.4.2",

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
+import { Copyright } from '@/components/Copyright';
 import { Screen } from '@/components/Screen';
 import { SegmentedControl, SegmentOption } from '@/components/SegmentedControl';
 import { RemindersSettingsCard } from '@/features/reminders/RemindersSettingsCard';
@@ -110,6 +111,8 @@ export default function SettingsScreen() {
       <RemindersSettingsCard />
 
       <DataSettingsCard />
+
+      <Copyright />
     </Screen>
   );
 }

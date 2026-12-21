@@ -82,4 +82,9 @@ describe('Settings screen', () => {
     expect(screen.getByText('Nothing saved yet')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Clear all data' })).toBeNull();
   });
+
+  it('shows the copyright line', async () => {
+    await renderWithTheme(<SettingsScreen />);
+    expect(screen.getByText('© 2026 Syarifah Radzi. All rights reserved.')).toBeTruthy();
+  });
 });
