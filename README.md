@@ -109,7 +109,7 @@ npx eas-cli build --platform android --profile preview
 
 ## Known limits
 
-- **iOS** is supported in the code but has not been tested on a device: building it needs a Mac and an Apple Developer account.
+- **iOS** is supported in the code but has not been tested on a device: installing it on an iPhone needs a paid Apple Developer account.
 - **Web reminders** only show while the app is open in the browser. iPhone Safari shows them as an in-app banner only.
 - **Receipt reading** needs an internet connection the first time, to download the text-reading library and its English language data. Without it you can still type the record in yourself.
 - **Android reminders** may arrive a few minutes late when the phone saves battery. Allowing exact alarms in Settings makes them more punctual.
